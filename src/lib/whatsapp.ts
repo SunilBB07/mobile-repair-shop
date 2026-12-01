@@ -8,6 +8,7 @@ export interface WhatsappSender {
 export class WaMeSender implements WhatsappSender {
   async send(phone: string, message: string): Promise<{ ok: boolean; via: 'wame' | 'cloud_api'; detail?: string }> {
     const num = phone.replace(/[^\d]/g, '');
+    if (!/^\d{10,15}$/.test(num)) throw new Error('Add a valid phone number first');
     const url = `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
     return { ok: true, via: 'wame' };
@@ -52,8 +53,6 @@ export class CloudApiSender implements WhatsappSender {
 
 /** Active sender — Phase 1 mein wa.me; Cloud API aage enable hogi */
 export function getSender(): WhatsappSender {
-  // const cloud = new CloudApiSender(import.meta.env.VITE_WA_PHONE_ID, import.meta.env.VITE_WA_TOKEN);
-  // if (cloud.phoneNumberId) return cloud;
   return new WaMeSender();
 }
 

@@ -1,3 +1,4 @@
+import { useShop } from '../lib/shop';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, MessageCircle, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { Card, Badge, Spinner, ErrorBanner, EmptyState, Button } from '../compon
 import { getSender } from '../lib/whatsapp';
 
 export function DuesPage() {
+  const shop = useShop();
   const nav = useNavigate();
   const [dues, setDues] = useState<DueEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,14 +34,14 @@ export function DuesPage() {
   const remind = async (d: DueEntry) => {
     const isJob = d.type === 'job';
     const msg = [
-      `*OdhavMobs - Pending reminder*`,
+      `*${shop.shop_name} - Pending reminder*`,
       isJob ? `Payment for job ${d.invoice_no} has not been received yet.` : `Payment for bill ${d.invoice_no} has not been received yet.`,
       `Rashi: ${money(d.balance_due)}`,
       `Khatedar: ${d.customer_name || 'Walk-in'}`,
       `Thanks!`,
     ].join('\n');
     try {
-      await getSender().send(d.customer_mobile || '9876543210', msg);
+      await getSender().send(d.customer_mobile || '9XXXXXXXXX', msg);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not open WhatsApp');
     }

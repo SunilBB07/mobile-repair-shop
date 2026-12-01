@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0f766e"/>
-  <path d="M256 120c-66 0-120 50-120 112 0 34 16 62 40 82l-14 58h96l12-48c22-16 36-38 36-64 0-62-54-110-120-110zm-34 64a22 22 0 1 1 44 0 22 22 0 0 1-44 0z" fill="#fff"/>
-  <path d="M214 256l-18 58h64l16-58h-62z" fill="#5eead4"/>
-  <rect x="150" y="350" width="212" height="26" rx="13" fill="#fff" opacity="0.9"/>
-  <text x="256" y="369" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f766e" text-anchor="middle">OM SHOP</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title"><title id="title">Mobile Repair Shop Manager: phone and wrench</title><rect width="128" height="128" rx="30" fill="#ecfdf5"/><g fill="none" stroke="#047857" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="31" y="19" width="49" height="90" rx="10"/><path d="M47 30h17M52 97h7"/><path d="M94 43a17 17 0 0 0-20 22L52 87a6 6 0 0 0 9 9l22-22a17 17 0 0 0 20-20L92 65l-10-10z" fill="#ecfdf5"/></g></svg>

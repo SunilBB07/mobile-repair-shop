@@ -216,6 +216,7 @@ export function JobDetailPage() {
             shopPhone={settings.shop_phone}
             templates={settings}
             vars={{
+              shop: settings.shop_name,
               name: job.customer_name,
               job_no: job.job_no,
               status: STATUS_LABEL[job.status],
@@ -258,6 +259,7 @@ export function JobDetailPage() {
                   `${job.brand || ''} ${job.model || ''}`.trim(),
                   job.job_no,
                   job.tracking_token,
+                  settings.shop_name,
                 );
                 getSender().send(settings.shop_whatsapp || settings.shop_phone || '919XXXXXXXXX', msg).catch(() => {
                   toast('Could not open WhatsApp', 'error');

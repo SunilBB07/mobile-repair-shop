@@ -582,12 +582,12 @@ as $$
   end;
 $$;
 
--- verify luhn fix — valid IMEIs test
--- 356938035643809 aur 123456789012347 valid honi chahiye
+-- Verify Luhn fix with synthetic numeric fixtures (not customer device IDs).
+-- 111111111111119 aur 123456789012347 valid honi chahiye
 do $$
 begin
-  if not public.luhn_valid('356938035643809') then
-    raise exception 'luhn_valid fix verify FAIL — 356938035643809 reject kar raha hai';
+  if not public.luhn_valid('111111111111119') then
+    raise exception 'luhn_valid fix verify FAIL — 111111111111119 reject kar raha hai';
   end if;
   if not public.luhn_valid('123456789012347') then
     raise exception 'luhn_valid fix verify FAIL — 123456789012347 reject kar raha hai';

@@ -1,3 +1,4 @@
+import { SHOP_DEFAULTS } from './shop-defaults';
 import type {
   Job, JobInput, JobStatus, JobHistoryEntry, Customer,
   Item, ItemStaff, ItemInput, ItemFilters, ItemFacet, ItemDuplicateResult, StockMovement, Supplier, SupplierSummary,
@@ -285,7 +286,7 @@ export class SupabaseDataApi implements DataApi {
     if (error) throw err(error, 'Could not load Settings');
     const out: Record<string, string> = {};
     for (const row of data as { key: string; value: string }[]) out[row.key] = row.value;
-    return out;
+    return { ...SHOP_DEFAULTS, ...out };
   }
 
   async saveSetting(key: string, value: string): Promise<void> {
@@ -891,17 +892,15 @@ function saveK(key: string, val: unknown) {
 }
 
 const SEED_SETTINGS: Record<string, string> = {
-  shop_name: 'OdhavMobs Telecom',
-  shop_address: '117/1, Ground Floor, Main Market Road, Near Bus Stop, Ranasan, Talod, Sabarkantha, Gujarat 383305',
-  shop_phone: '+91 9XXXX XXXXX',
+  ...SHOP_DEFAULTS,
   shop_whatsapp: '919XXXXXXXXX',
   warranty_text: 'The repaired part carries the shop warranty. Terms and conditions apply at the shop.',
   invoice_terms: 'Payment policy: advance plus balance on delivery. Due amounts clear within 7 days.',
   gst_enabled: 'false',
   gst_rate: '18',
   gstin: '',
-  wa_template_receipt: 'Hello {name}, your repair receipt is ready. Job {job_no} — total {total}, advance {advance} already received. Your device {model} status: {status}. Check status: {track_link} - OdhavMobs Telecom',
-  wa_template_status: 'Hello {name}, the status of job {job_no} has changed: {status}. Expected delivery: {expected}. Check status: {track_link} - OdhavMobs Telecom',
+  wa_template_receipt: 'Hello {name}, your repair receipt is ready. Job {job_no} — total {total}, advance {advance} already received. Your device {model} status: {status}. Check status: {track_link} - {shop}',
+  wa_template_status: 'Hello {name}, the status of job {job_no} has changed: {status}. Expected delivery: {expected}. Check status: {track_link} - {shop}',
   wa_template_ready: 'Hello {name}, your device {model} is ready! Your job is {job_no}. Please collect it.',
   wa_template_invoice: 'Hello {name}, your bill {bill_no} is ready. Total {total}. Please pay and request a receipt. Thank you!',
   item_cat_spare: 'Display,Combo,Battery,Charging port/board,Back panel,Camera,Speaker/Mic,Flex,IC',
@@ -912,6 +911,37 @@ const SEED_SETTINGS: Record<string, string> = {
 };
 
 export class MockDataApi implements DataApi {
+  constructor() {
+    // One-time fictional fixtures. Clearing site data resets the demo.
+    if (localStorage.getItem('om_demo_seed_v1')) return;
+    const now = new Date().toISOString();
+    const customers: Customer[] = ['Sample Customer A', 'Sample Customer B', 'Sample Customer C'].map((name, i) => ({
+      id: `demo-customer-${i}`, name, mobile: '9XXXXXXXXX', area: 'Sample area', tag: 'Regular', created_at: now,
+    }));
+    const jobs: Job[] = customers.map((c, i) => ({
+      id: `demo-job-${i}`, job_no: `DEMO-000${i + 1}`, customer_id: c.id,
+      customer_name: c.name, customer_mobile: c.mobile,
+      brand: ['Samsung', 'Vivo', 'Apple'][i], model: ['Galaxy A14', 'Y21', 'iPhone 12'][i],
+      problems: ['Display replacement', 'Battery drains quickly', 'Charging port issue'][i],
+      estimate: [1800, 900, 1200][i], advance: 300, warranty_days: 30,
+      status: (['received', 'in_repair', 'ready'] as const)[i],
+      tracking_token: `demo-token-${i}`, photos: [], created_at: now, updated_at: now,
+    }));
+    const items: Item[] = ['USB-C cable', 'Galaxy A14 display', 'Vivo Y21 battery'].map((name, i) => ({
+      id: `demo-item-${i}`, item_code: `ITEM-00${i + 1}`, name,
+      type: i === 0 ? 'Accessory' : 'Spare part', category: i === 0 ? 'Cable' : i === 1 ? 'Display' : 'Battery',
+      brand: ['Generic', 'Samsung', 'Vivo'][i], compatible_models: [i === 1 ? 'Galaxy A14' : i === 2 ? 'Y21' : 'USB-C'],
+      quality: 'A-grade', colour: null, barcode: null, rack: 'A1', buy_price: [80, 1100, 400][i],
+      sell_price: [150, 1800, 900][i], mrp: [199, 2000, 999][i], stock_qty: [24, 2, 6][i],
+      unit: 'pcs', low_stock_level: 3, photo_path: null, active: true, notes: 'Fictional demo item',
+      created_at: now, updated_at: now,
+    }));
+    if (!localStorage.getItem(K.customers)) saveK(K.customers, customers);
+    if (!localStorage.getItem(K.jobs)) saveK(K.jobs, jobs);
+    if (!localStorage.getItem(K.items)) saveK(K.items, items);
+    saveK('om_demo_seed_v1', true);
+  }
+
   private jobs(): Job[] { return load<Job[]>(K.jobs, []); }
   private setJobs(j: Job[]) { saveK(K.jobs, j); }
   private customers(): Customer[] { return load<Customer[]>(K.customers, []); }
@@ -1411,7 +1441,9 @@ export class MockDataApi implements DataApi {
     return { today_sales: 0, today_collection: 0, total_dues: 0 };
   }
   async getMyPermissions(): Promise<string[]> {
-    return [];
+    const role = load<{ role?: string }>('om_user', {}).role;
+    const basic = ['jobs_create', 'jobs_edit', 'jobs_status_change', 'billing_create', 'inventory_view'];
+    return role === 'owner' ? [...basic, 'inventory_edit', 'purchases_manage', 'payment_collect', 'reports_view', 'expenses_manage', 'delete_anything', 'staff_manage'] : basic;
   }
 
   async listCustomersFull(opts: { q?: string; sort?: 'recent' | 'highest_due' | 'visits' }): Promise<Customer[]> {

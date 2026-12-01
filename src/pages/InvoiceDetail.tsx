@@ -1,3 +1,4 @@
+import { useShop } from '../lib/shop';
 import { useEffect, useState } from 'react';
 import { ClipboardList, MessageCircle, Printer, Wallet, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -10,12 +11,14 @@ import { getSender } from '../lib/whatsapp';
 
 /** A4 / thermal invoice print — CSS print ke through (browser print dialog) */
 function InvoicePrint({ inv, lines }: { inv: Invoice; lines: InvoiceLine[] }) {
+  const shop = useShop();
   return (
     <div id="print-area" className="print-area">
       <div className="flex justify-between items-start border-b-2 border-black pb-2">
         <div>
-          <div className="text-lg font-extrabold">{shopNamePlaceholder()}</div>
-          <div className="text-xs">Telecom repair &amp; parts shop</div>
+          <div className="text-lg font-extrabold">{shop.shop_name}</div>
+          <div className="text-xs">{shop.shop_address}<br />{shop.shop_phone}</div>
+          {shop.shop_logo && <img src={shop.shop_logo} alt="Shop logo" className="h-10" />}
         </div>
         <div className="text-right text-xs">
           <div className="font-bold">{inv.invoice_no}</div>
@@ -83,14 +86,12 @@ function InvoicePrint({ inv, lines }: { inv: Invoice; lines: InvoiceLine[] }) {
   );
 }
 
-function shopNamePlaceholder(): string {
-  return 'OdhavMobs Telecom';
-}
 function jobNoPlaceholder(): string {
   return '-';
 }
 
 export function InvoiceDetailPage() {
+  const shop = useShop();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const nav = useNavigate();
@@ -145,10 +146,10 @@ export function InvoiceDetailPage() {
       inv!.balance_due > 0 ? `Bakaya: ${money(inv!.balance_due)}` : 'Bakaya: 0',
       `Paid: ${money(inv!.paid_amount)}`,
       '---',
-      `Thanks — OdhavMobs Telecom`,
+      `Thanks — ${shop.shop_name}`,
     ].join('\n');
     try {
-      await getSender().send(inv!.customer_mobile || '9876543210', msg);
+      await getSender().send(inv!.customer_mobile || '9XXXXXXXXX', msg);
     } catch (e) {
       setWaMsg(e instanceof Error ? e.message : 'Could not open WhatsApp');
     }

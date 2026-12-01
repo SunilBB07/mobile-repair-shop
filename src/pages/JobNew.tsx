@@ -165,7 +165,7 @@ export function JobNewPage() {
               inputMode="numeric"
               value={cMobile}
               onChange={(e) => setCMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-              placeholder="9876543210"
+              placeholder="9XXXXXXXXX"
             />
           </Field>
           <Field label="Address (optional)">

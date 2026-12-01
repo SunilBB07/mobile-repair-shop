@@ -117,6 +117,9 @@ export function SettingsPage() {
       <Card className="p-6 mb-4">
         <h2 className="text-base font-bold text-slate-700 mb-3"><Store size={18} className="inline" /> Shop profile</h2>
         <div className="space-y-3">
+          <Field label="Shop logo URL (HTTPS or /icon.svg)">
+            <input className="input" value={s.shop_logo || ''} onChange={(e) => set('shop_logo', e.target.value)} />
+          </Field>
           <Field label="Shop name">
             <input className="input" value={s.shop_name || ''} onChange={(e) => set('shop_name', e.target.value)} />
           </Field>
@@ -155,7 +158,7 @@ export function SettingsPage() {
           <Button
             className="w-full"
             onClick={() =>
-              save(['shop_name', 'shop_address', 'shop_phone', 'shop_whatsapp', 'shop_upi_id', 'gst_in'], 'Shop profile saved')
+              save(['shop_name', 'shop_address', 'shop_phone', 'shop_whatsapp', 'shop_upi_id', 'gst_in', 'shop_logo'], 'Shop profile saved')
             }
             disabled={busy}
           >

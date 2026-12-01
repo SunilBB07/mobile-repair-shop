@@ -1,3 +1,4 @@
+import { useShop } from '../lib/shop';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, BarChart3, CheckCircle2, MessageCircle, Package, Store, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { useAuth } from '../lib/auth';
 import { Button, Card, EmptyState, Skeleton, ErrorBanner } from '../components/ui';
 
 export function InventoryPage() {
+  const shop = useShop();
   const { user } = useAuth();
   const isOwner = user?.role === 'owner';
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -34,7 +36,7 @@ export function InventoryPage() {
 
   const sendToSupplier = (phone: string, items: LowStockItem[]) => {
     const lines = items.map((i) => `${i.stock_qty} × ${i.name} (${i.item_code})`).join('\n');
-    const msg = `Hello, I would like these items:\n${lines}\n- OdhavMobs Shop`;
+    const msg = `Hello, I would like these items:\n${lines}\n- ${shop.shop_name}`;
     window.open(`https://wa.me/${phone.replace(/[^\d]/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 

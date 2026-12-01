@@ -1,0 +1,43 @@
+// Optional browser smoke check. Start npm run demo first; use the same optional
+// Playwright/Chromium dependencies as capture-screenshots.mjs.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import serverChromium from '@sparticuz/chromium';
+const browser = await chromium.launch({ executablePath: await serverChromium.executablePath(), args: serverChromium.args, headless: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const errors = [];
+const backendRequests = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('request', req => { if (/supabase\.(co|com)/.test(req.url())) backendRequests.push(req.url()); });
+await page.goto('http://localhost:5173/login');
+await page.getByPlaceholder('Your email').fill('owner@example.com');
+await page.getByRole('button', { name: 'Send OTP', exact: true }).click();
+await page.getByPlaceholder('6 digits').fill('123456');
+await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+await page.waitForURL('**/jobs');
+await page.getByText('DEMO-0001', { exact: true }).waitFor();
+assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('om_jobs')).length), 3);
+await page.getByRole('button', { name: 'More menu', exact: true }).click();
+await page.getByRole('button', { name: 'Settings', exact: true }).click();
+await page.waitForURL('**/settings');
+const nameInput = page.locator('input').nth(1);
+await nameInput.fill('Sample Test Shop');
+await page.getByRole('button', { name: 'Save Profile', exact: true }).click();
+await page.getByText('Shop profile saved', { exact: true }).waitFor();
+await page.goto('http://localhost:5173/dashboard');
+await page.getByRole('heading', { name: /Sample Test Shop/ }).waitFor();
+await page.reload();
+await page.getByRole('heading', { name: /Sample Test Shop/ }).waitFor();
+// A separate browser context verifies the staff password-login path.
+const staff = await browser.newPage();
+await staff.goto('http://localhost:5173/login');
+await staff.getByRole('button', { name: 'Email + Password', exact: true }).click();
+await staff.getByPlaceholder('Your email').fill('staff@example.com');
+await staff.getByPlaceholder('Your password').fill('sample-demo-only');
+await staff.getByRole('button', { name: 'Sign In', exact: true }).click();
+await staff.waitForURL('**/jobs');
+assert.equal(await staff.evaluate(() => JSON.parse(localStorage.getItem('om_user')).role), 'staff');
+assert.deepEqual(errors, []);
+assert.deepEqual(backendRequests, []);
+console.log('PASS: owner OTP, seeded jobs, More-menu Settings, profile save/reload, staff password, no Supabase requests or page errors.');
+await browser.close();

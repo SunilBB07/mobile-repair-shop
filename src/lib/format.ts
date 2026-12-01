@@ -14,7 +14,7 @@ export const money0 = (n: number | string | null | undefined): string => {
   return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: 0 });
 };
 
-/** Phone number — 98765 43210 format */
+/** Phone number — 9XXXX XXXXX format */
 export const phone = (s?: string | null): string => {
   if (!s) return '—';
   const d = s.replace(/\D/g, '');

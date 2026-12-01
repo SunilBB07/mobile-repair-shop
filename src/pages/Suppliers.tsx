@@ -116,8 +116,8 @@ function SupplierForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
       <Field label="Supplier naam *"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label="Shop name"><input className="input" value={shopName} onChange={(e) => setShopName(e.target.value)} /></Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Mobile *"><input className="input" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="9876543210" /></Field>
-        <Field label="WhatsApp"><input className="input" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="919876543210" /></Field>
+        <Field label="Mobile *"><input className="input" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="9XXXXXXXXX" /></Field>
+        <Field label="WhatsApp"><input className="input" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="919XXXXXXXXX" /></Field>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label="City"><input className="input" value={city} onChange={(e) => setCity(e.target.value)} /></Field>

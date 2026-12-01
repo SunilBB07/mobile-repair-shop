@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Job, JobStatus } from '../lib/types';
-import { supabase } from '../lib/supabase';
+import { supabase, IS_MOCK } from '../lib/supabase';
+import { getDataApi } from '../lib/data';
 import { daysSince, money0, phone } from '../lib/format';
 import { Button, Skeleton, EmptyState, Card, Input, StatusFilterChip, StatusBadge } from '../components/ui';
 import { Plus, Search, Wrench } from 'lucide-react';
@@ -27,6 +28,18 @@ export function JobsPage() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async (offset: number, replace: boolean) => {
+    if (IS_MOCK) {
+      const all = (await getDataApi().listJobs()).filter((j) =>
+        (filter === 'all' || j.status === filter) &&
+        `${j.job_no} ${j.customer_name} ${j.customer_mobile} ${j.brand || ''} ${j.model || ''}`.toLowerCase().includes(q.trim().toLowerCase())
+      );
+      const rows = all.slice(offset, offset + PAGE_SIZE);
+      setTotal(all.length);
+      setJobs((prev) => replace ? rows : [...(prev || []), ...rows]);
+      setPage(offset / PAGE_SIZE);
+      setLoadingMore(false);
+      return;
+    }
     if (!supabase) return;
     if (replace) setLoadingMore(false);
     else setLoadingMore(true);

@@ -88,7 +88,7 @@ as $$
     ),
     'shop', (
       select jsonb_build_object(
-        'name', coalesce(s.value, 'OdhavMobs Telecom'),
+        'name', coalesce(s.value, 'Mobile Repair Shop'),
         'address', coalesce((select s2.value from public.settings s2 where s2.key = 'shop_address'), ''),
         'phone', coalesce((select s3.value from public.settings s3 where s3.key = 'shop_phone'), '+91 9XXXX XXXXX')
       )

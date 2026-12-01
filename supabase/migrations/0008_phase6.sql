@@ -1,5 +1,5 @@
 -- =====================================================================
--- OdhavMobs Shop Manager — Phase 6 (final)
+-- Mobile Repair Shop Manager — Phase 6 (final)
 -- Roles (owner/manager/technician/counter), permission matrix,
 -- can_login, pagination RPCs, indexes, settings defaults,
 -- job assignment RLS, audit log viewer RPC.

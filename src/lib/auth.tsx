@@ -23,8 +23,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const MOCK_USERS: Record<string, User> = {
-  'owner@odhavmobs.com': { id: 'mock-owner', email: 'owner@odhavmobs.com', name: 'Owner', role: 'owner' },
-  'staff@odhavmobs.com': { id: 'mock-staff', email: 'staff@odhavmobs.com', name: 'Staff', role: 'staff' },
+  'owner@example.com': { id: 'mock-owner', email: 'owner@example.com', name: 'Owner', role: 'owner' },
+  'staff@example.com': { id: 'mock-staff', email: 'staff@example.com', name: 'Staff', role: 'staff' },
 };
 
 function mockSession(): User | null {
@@ -172,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = async (): Promise<void> => {
     if (IS_MOCK) {
-      const u = MOCK_USERS['owner@odhavmobs.com'];
+      const u = MOCK_USERS['owner@example.com'];
       localStorage.setItem('om_user', JSON.stringify(u));
       setUser(u);
       return;

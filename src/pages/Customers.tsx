@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Phone, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Customer, CustomerTag } from '../lib/types';
-import { supabase } from '../lib/supabase';
+import { supabase, IS_MOCK } from '../lib/supabase';
 import { getDataApi } from '../lib/data';
 import { money } from '../lib/format';
 import { Button, Card, ErrorBanner, Skeleton, EmptyState, Field, Modal } from '../components/ui';
@@ -29,6 +29,15 @@ export function CustomersPage() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async (offset: number, replace: boolean) => {
+    if (IS_MOCK) {
+      const all = await getDataApi().listCustomersFull({ q: q.trim(), sort });
+      const rows = all.slice(offset, offset + PAGE_SIZE);
+      setTotal(all.length);
+      setCustomers((prev) => replace ? rows : [...(prev || []), ...rows]);
+      setPage(offset / PAGE_SIZE);
+      setLoadingMore(false);
+      return;
+    }
     if (!supabase) return;
     if (replace) setLoadingMore(false);
     else setLoadingMore(true);
@@ -170,7 +179,7 @@ function CustomerForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: ()
       <ErrorBanner message={error || ''} />
       <Field label="Name *"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label="Mobile * (10 digit)">
-        <input className="input" inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="9876543210" />
+        <input className="input" inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="9XXXXXXXXX" />
       </Field>
       <Field label="Alternate mobile"><input className="input" inputMode="numeric" value={altMobile} onChange={(e) => setAltMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="optional" /></Field>
       <Field label="Area / village"><input className="input" value={area} onChange={(e) => setArea(e.target.value)} /></Field>

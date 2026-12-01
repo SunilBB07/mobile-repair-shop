@@ -1,3 +1,4 @@
+import { useShop } from '../lib/shop';
 import { useEffect, useState } from 'react';
 import { BarChart3, Coins, MessageCircle } from 'lucide-react';
 import type { DayCloseSummary } from '../lib/types';
@@ -7,6 +8,7 @@ import { Card, Badge, Spinner, ErrorBanner, Button } from '../components/ui';
 import { getSender } from '../lib/whatsapp';
 
 export function DayClosePage() {
+  const shop = useShop();
   const [data, setData] = useState<DayCloseSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +19,7 @@ export function DayClosePage() {
     setLoading(true);
     try {
       setData(await getDataApi().getDayClose());
-      getDataApi().getSettings().then((s) => setShopPhone(s.shop_phone || '9876543210')).catch(() => {});
+      getDataApi().getSettings().then((s) => setShopPhone(s.shop_phone || '9XXXXXXXXX')).catch(() => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Day close failed to load');
     } finally {
@@ -32,7 +34,7 @@ export function DayClosePage() {
   const sendWa = async () => {
     if (!data) return;
     const msg = [
-      "*OdhavMobs - Today's collection*",
+      `*${shop.shop_name} - Today's collection*`,
       `Din: ${data.today}`,
       `Total sales: ${money(data.sales_total)} (${data.sales_count} bills)`,
       `Collection: ${money(data.collection_total)}`,

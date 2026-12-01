@@ -1,10 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "odhavshopmanager",
+  "name": "mobile-repair-shop",
   "main": "src/worker/index.ts",
-  "compatibility_date": "2026-11-27",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   },
   "compatibility_date": "2025-01-15",
@@ -13,8 +13,7 @@
     "enabled": true
   },
   "vars": {
-    "SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co",
-    "SUPABASE_SERVICE_KEY": "REPLACE_WITH_SUPABASE_SERVICE_KEY"
+    "SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co"
   },
   "triggers": {
     "crons": ["15 2 * * *"]

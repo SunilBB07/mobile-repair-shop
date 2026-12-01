@@ -141,7 +141,7 @@ function routeTitle(pathname: string): string {
   for (const [re, title] of m) {
     if (re.test(pathname)) return title;
   }
-  return 'OdhavMobs';
+  return 'Mobile Repair Shop';
 }
 
 /** Sticky top header — back arrow + title, har page pe */
