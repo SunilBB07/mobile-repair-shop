@@ -21,6 +21,10 @@ A simple place to manage your mobile shop.<br />
 Keep repairs, bills, stock and customer records together.<br />
 Open it on a phone, tablet or computer.
 
+## Contents
+
+[Who is it for?](#who-is-it-for) · [Why use it](#why-use-it) · [Features](#features) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Try the demo](#try-the-demo) · [Deploy your own](#deploy-your-own) · [Setup guide](docs/SETUP.md) · [User guide](docs/USER_GUIDE.md) · [FAQ](#faq) · [Contributing](#contributing) · [License](#license)
+
 ## Who is it for?
 
 - Mobile repair shops.
@@ -104,28 +108,51 @@ Allow about 15 minutes if your accounts are ready. First-time setup or email del
 
 **Follow the [click-by-click Setup Guide](docs/SETUP.md).** No source-code editing is needed for everyday work. Setup needs a computer and some copy-and-paste steps. Ask a developer if needed.
 
-### Try the demo
+## Try the demo
 
-There is no verified public demo URL yet. The **Live Demo** button above leads here so it does not send you to an old shop deployment.
+**Run it on your computer. No Supabase account, API key or `.env` file is needed.** The Live Demo button leads to these instructions; there is no hosted public demo yet.
 
-Install Node.js 22 LTS, download or clone this repo, then open a terminal in its folder:
+Install Node.js 22 LTS, download and extract this repo (or clone it), and open a terminal inside the project folder. Run this one command:
 
 ```sh
-npm ci
-npm run demo
+npm install && npm run demo
 ```
 
-Open the address printed in the terminal (normally `http://localhost:5173`).
+Open **http://localhost:5173** (or the address printed in the terminal).
 
-- Owner: `owner@example.com`. Staff: `staff@example.com`.
-- Choose email code login and enter demo code `123456`, or use any demo password of at least 6 characters.
-- No Supabase account or `.env` file is needed. No email is sent.
-- Three fictional repairs, three stock items and three customers are included.
-- Data stays in this browser's local storage. Clear this site's data to reset it.
-- Repairs, stock and settings can be explored. Billing writes, live tracking, staff invitations, account actions, backups and most reports need Supabase. Reports may be empty or zero in demo mode.
-- Demo mode is development-only. `npm run build` never enables mock authentication, even if built with `--mode demo`. Do not use the dev server for real shop data.
+| Demo account | Email | Login |
+| --- | --- | --- |
+| Owner | `owner@example.com` | **Send OTP** → enter `123456` → **Sign In** |
+| Staff | `staff@example.com` | **Send OTP** → enter `123456` → **Sign In** |
 
-### For developers
+You can also choose **Email + Password** and enter either demo email with any password of at least 6 characters. No email is sent and these accounts cannot log in to a real shop database.
+
+### What you can explore
+
+- **10 repair jobs** across all nine statuses and **10 fictional customers**.
+- **5 sample invoices** with Cash, UPI and Card payments, plus an outstanding balance.
+- **15 stock items** across spare parts, accessories and tools, with brands and compatible models.
+- **3 suppliers** and **2 expenses**.
+- A populated dashboard, sales report, invoice details and daily cash summary. Totals come from the sample records, not decorative numbers.
+
+Data stays in your browser's local storage. Clear this site's data to reset it. Built-in sample records refresh each day and when first upgraded; your own added records are preserved. Figures are examples, not financial advice.
+
+Demo checkout/payment writes, returns, live customer tracking, staff invitations, account administration and backups still require Supabase. Some other demo reports remain limited. **Demo mode is development-only**: production builds never enable mock authentication, even with `--mode demo`. Do not use the development server for real shop data.
+
+## Deploy your own
+
+Want a private installation for your shop? Use your own Supabase and Cloudflare accounts. No credentials for the author's services are included.
+
+[![Deploy to Cloudflare Workers](docs/images/button-deploy.svg)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2FSunilBB07%2Fmobile-repair-shop)
+
+1. **Create the database.** Follow [Setup Part A](docs/SETUP.md#part-a--create-your-supabase-database) to run the migrations and create your owner login.
+2. **Prepare staff invitations.** Follow [Setup Part B](docs/SETUP.md#part-b--deploy-the-invite-staff-edge-function). The GitHub deployment workflow is manual and optional.
+3. **Deploy the app.** The button opens Cloudflare's repository deployment flow. Configure the build and public environment variables using [Setup Part C](docs/SETUP.md#part-c--deploy-on-cloudflare-workers). If the button is not available for your account, use the dashboard's **Workers & Pages → Import a repository** flow instead.
+4. **Finish configuration.** Add your final app URL to Supabase redirects and the function's allowed origin. Sign in and save your shop profile.
+
+The button does **not** provision Supabase, create users, or configure secrets for you. Complete the setup guide before using real customer data. Hosting providers have their own limits and charges.
+
+## For developers
 
 ```sh
 npm ci
@@ -175,7 +202,7 @@ Shop name, phone, address and logo are managed in **Settings → Shop Profile**.
 Ideas, not delivery promises:
 
 - [ ] Automated database and role-permission integration tests.
-- [ ] More complete demo billing and reporting fixtures.
+- [ ] Extend demo checkout, returns and reporting workflows.
 - [ ] Better offline workflows with safe conflict handling.
 - [ ] More language choices and accessibility testing.
 - [ ] Easier first-owner onboarding and deployment checks.

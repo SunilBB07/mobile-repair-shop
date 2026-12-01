@@ -31,12 +31,12 @@ export function PurchaseDetailPage() {
   const load = async () => {
     setError(null);
     try {
-      // purchases owner-only RPC se load
+      // Load purchases through the owner-only RPC.
       const { supabase } = await import('../lib/supabase');
       if (!supabase) throw new Error('Supabase is not connected');
-      // purchase lines owner-only direct table reads ke saath
+      // Read purchase lines through owner-only table access.
       void supabase.rpc('supplier_purchases', { p_supplier_id: null, p_limit: 1 }).then(() => {});
-      // supplier_purchases is supplier-specific — purchase_i for the purchase detailtems join ke liye
+      // Purchase details need the purchase_items join rather than the supplier-specific list.
       // direct table read owner-only RLS se
       const { data: p, error: pErr } = await supabase
         .from('purchases')

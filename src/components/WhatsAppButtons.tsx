@@ -2,7 +2,7 @@ import { Button } from './ui';
 import { MessageCircle } from 'lucide-react';
 import { fillTemplate, getSender, type TemplateVars } from '../lib/whatsapp';
 
-/** WhatsApp buttons — wa.me prefilled, message text settings templates se */
+/** Prefilled WhatsApp messages using templates from Settings. */
 export function WhatsAppButtons({
   shopPhone, templates, vars,
 }: {

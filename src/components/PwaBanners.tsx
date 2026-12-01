@@ -102,7 +102,7 @@ export function useOfflineStatus() {
   return { offline, slow };
 }
 
-/** Offline banner component — Shell ke andar lagao */
+/** Offline banner displayed inside the shared app shell. */
 export function OfflineBanner({ offline }: { offline: boolean }) {
   if (!offline) return null;
   return (

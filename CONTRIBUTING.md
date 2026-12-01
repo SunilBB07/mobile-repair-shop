@@ -38,9 +38,31 @@ Never commit `.env` files, secrets, real emails or phones, customer photos, devi
 
 ## Screenshots and artwork
 
-All shipped project artwork must be original or have clear compatible licensing and attribution. Current screenshots are captured from the running local demo. Optional maintainer scripts live in `scripts/`; their browser dependencies are not needed for normal builds. Sanitize records before recapturing images.
+All shipped project artwork must be original or have clear compatible licensing and attribution. The eight phone captures in `docs/images/screenshots/` are 390 × 844 CSS pixels at 2× (780 × 1688 PNG pixels). The 1600 × 900 hero is composed from those original captures on a green background. Do not keep duplicate image folders.
+
+To refresh them, start `npm run demo`. In another terminal, install the optional browser tools without adding them to app dependencies, then capture:
+
+```sh
+npm install --no-save --package-lock=false playwright @sparticuz/chromium
+node scripts/capture-screenshots.mjs
+node scripts/smoke-demo.mjs
+```
+
+The capture script clears its isolated browser's demo storage, seeds fictional records and signs in with the demo owner. It does not connect to Supabase. On minimal Linux containers, Chromium may need additional system libraries. These browser tools are not required for normal app builds.
+
+Use only the explicitly fictional sample numbers generated in `src/lib/demo.ts`; never substitute a real contact or send messages to sample numbers. Inspect the captures before committing.
 
 ## Tests today
+
+Before submitting, run:
+
+```sh
+python3 scripts/check-privacy.py
+npm ci
+npm run build
+```
+
+Check README image paths and anchors, review browser console errors, and keep demo authentication out of production bundles. Test the manual invitation workflow's missing-configuration path without using live credentials. Do not run deployment workflows just to test documentation.
 
 CI installs the lockfile and builds the app. There is no full automated database integration suite yet. State manual checks honestly, including which features were not tested. Never describe a build as proof of a secure live deployment.
 

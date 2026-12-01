@@ -23,7 +23,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Sirf app shell ka cache — customer data kabhi nahi
+        // Cache only the application shell, never customer records.
         navigateFallback: '/index.html',
         globPatterns: ['**/*.{js,css,html,svg,woff2,png,ico}'],
         runtimeCaching: [

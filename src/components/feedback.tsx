@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 
 /* ------------------------------------------------------------------ *
- * TOAST — har save pe quick message
+ * TOAST — brief feedback after saving.
  * ------------------------------------------------------------------ */
 interface ToastItem {
   id: number;

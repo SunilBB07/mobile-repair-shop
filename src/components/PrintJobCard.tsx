@@ -7,7 +7,7 @@ import { SITE_URL } from '../lib/supabase';
 function QrCode({ token }: { token: string }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
-    // SITE_URL se — QR kabhi bhi production URL pointing hoga
+    // Use the configured public site URL for shared QR codes.
     QRCode.toDataURL(`${SITE_URL}/track?token=${token}`, { width: 240, margin: 1 })
       .then(setSrc)
       .catch(() => {});

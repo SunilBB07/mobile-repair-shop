@@ -6,7 +6,7 @@ import { getDataApi } from '../lib/data';
 import { Button, Card, ErrorBanner, Field, Spinner } from '../components/ui';
 
 /**
- * Settings — owner ke liye (Phase 6).
+ * Owner settings.
  * Shop profile, numbering, warranty, terms, print size, WhatsApp templates,
  * toggles, and My account (password, sessions, sign out everywhere).
  * Staff management is a separate page: /staff.

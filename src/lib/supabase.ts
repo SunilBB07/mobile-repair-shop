@@ -26,7 +26,7 @@ export const supabase: SupabaseClient | null =
 
 export const SUPER_ERROR = (msg: string) => new Error(msg);
 
-/** Storage paths — private buckets mein */
+/** Paths within private Storage buckets. */
 export const photoPath = (jobId: string, name: string) => `job-photos/${jobId}/${name}`;
 export const sigPath = (jobId: string, name: string) => `signatures/${jobId}/${name}`;
 

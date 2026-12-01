@@ -51,7 +51,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   }
 }
 
-// Public tracking page — lazy load (no login code, halka route)
+// Public tracking page — lazy-loaded separately from sign-in screens.
 const TrackPage = lazy(() => import('./pages/Track').then((m) => ({ default: m.TrackPage })));
 import { JobsPage } from './pages/Jobs';
 import { JobNewPage } from './pages/JobNew';
@@ -107,7 +107,7 @@ function Protected({ children }: { children: React.ReactNode }) {
   return <Shell>{children}</Shell>;
 }
 
-/** Route → title map — sticky header ke liye */
+/** Route-to-title map for the sticky header. */
 function routeTitle(pathname: string): string {
   const m = [
     [/^\/dashboard$/, 'Dashboard'],
@@ -144,7 +144,7 @@ function routeTitle(pathname: string): string {
   return 'Mobile Repair Shop';
 }
 
-/** Sticky top header — back arrow + title, har page pe */
+/** Shared sticky header with a back button and page title. */
 function TopHeader() {
   const location = useLocation();
   const navigate = useNavigate();

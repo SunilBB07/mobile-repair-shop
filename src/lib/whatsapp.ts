@@ -51,7 +51,7 @@ export class CloudApiSender implements WhatsappSender {
   }
 }
 
-/** Active sender — Phase 1 mein wa.me; Cloud API aage enable hogi */
+/** The active sender opens a prefilled wa.me link. */
 export function getSender(): WhatsappSender {
   return new WaMeSender();
 }

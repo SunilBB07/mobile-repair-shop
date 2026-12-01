@@ -1,8 +1,9 @@
+import { getDataApi } from '../lib/data';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Receipt } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Invoice, InvoiceType } from '../lib/types';
-import { supabase } from '../lib/supabase';
+import { supabase, IS_MOCK } from '../lib/supabase';
 import { money, fmtDate } from '../lib/format';
 import { Badge, Spinner, ErrorBanner, EmptyState } from '../components/ui';
 
@@ -20,6 +21,16 @@ export function InvoicesPage() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async (t: InvoiceType, offset: number, replace: boolean) => {
+    if (IS_MOCK) {
+      const all = await getDataApi().listInvoices({ type: t, status: 'final' });
+      const rows = all.slice(offset, offset + 20);
+      setTotal(all.length);
+      setInvoices((prev) => replace ? rows : [...(prev || []), ...rows]);
+      setPage(offset / 20);
+      setLoading(false);
+      setLoadingMore(false);
+      return;
+    }
     if (!supabase) return;
     if (replace) setLoading(true);
     else setLoadingMore(true);

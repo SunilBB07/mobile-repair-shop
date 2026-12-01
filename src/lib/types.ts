@@ -1,4 +1,4 @@
-// Type definitions — Supabase tables ke saath match
+// Type definitions matching the Supabase schema.
 
 export type JobStatus =
   | 'received' | 'checking' | 'waiting_approval' | 'waiting_part'

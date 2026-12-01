@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Coins, NotebookText, Paperclip } from 'lucide-react';
 import type { Expense } from '../lib/types';
 import { getDataApi } from '../lib/data';
-import { supabase } from '../lib/supabase';
+import { supabase, IS_MOCK } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { money, istToday } from '../lib/format';
 import { Button, Card, ErrorBanner, Skeleton, EmptyState, Field, Modal, Badge } from '../components/ui';
@@ -31,6 +31,15 @@ export function ExpensesPage() {
   }, []);
 
   const load = useCallback(async (offset: number, replace: boolean) => {
+    if (IS_MOCK) {
+      const all = await getDataApi().listExpenses({ from, to, category, mode });
+      const rows = all.slice(offset, offset + 20);
+      setTotalCount(all.length);
+      setExpenses((prev) => replace ? rows : [...(prev || []), ...rows]);
+      setPage(offset / 20);
+      setLoadingMore(false);
+      return;
+    }
     if (!supabase) return;
     if (replace) setLoadingMore(false);
     else setLoadingMore(true);

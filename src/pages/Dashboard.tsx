@@ -90,7 +90,7 @@ export function DashboardPage() {
 
   if (loading) return <div className="p-6"><Spinner label="Loading dashboard…" /></div>;
 
-  // Owner home — staff /jobs pe jaaye
+  // The dashboard is for owners; staff start on the jobs screen.
   if (!isOwner) {
     return <Navigate to="/jobs" replace />;
   }
@@ -160,13 +160,6 @@ export function DashboardPage() {
           <div className="bg-ink-50 rounded-lg p-2 text-center min-w-0"><div className="text-ink-400 truncate">UPI</div><div className="font-bold tnum stat-amount">{money0(dayClose?.upi ?? 0)}</div></div>
           <div className="bg-ink-50 rounded-lg p-2 text-center min-w-0"><div className="text-ink-400 truncate">Card+Bank</div><div className="font-bold tnum stat-amount">{money0((dayClose?.card ?? 0) + (dayClose?.bank ?? 0))}</div></div>
         </div>
-        {dayClose && (
-          <div className="grid grid-cols-3 gap-2 text-xs text-center mb-3 min-w-0">
-            <div className="bg-slate-50 rounded-lg p-2 min-w-0"><div className="text-slate-500 truncate">Cash</div><div className="font-bold tnum stat-amount">{money(dayClose.cash)}</div></div>
-            <div className="bg-slate-50 rounded-lg p-2 min-w-0"><div className="text-slate-500 truncate">UPI</div><div className="font-bold tnum stat-amount">{money(dayClose.upi)}</div></div>
-            <div className="bg-slate-50 rounded-lg p-2 min-w-0"><div className="text-slate-500 truncate">Card+Bank</div><div className="font-bold tnum stat-amount">{money(dayClose.card + dayClose.bank)}</div></div>
-          </div>
-        )}
         {isOwner && dayClose && (
           <div className="grid grid-cols-2 gap-3 min-w-0 mt-3">
             <StatCard icon={<Wallet size={18} />} label="Today’s Expenses" value={`-${money0(dayClose.cash_expenses)}`} onClick={() => nav('/expenses')} />

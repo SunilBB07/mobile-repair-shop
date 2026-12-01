@@ -47,7 +47,7 @@ const ROLES: { key: string; label: string }[] = [
 ];
 
 /**
- * Staff & Roles — owner ke liye.
+ * Staff and role administration for owners.
  * Add staff: Edge Function "invite-staff" (Admin API, not a raw INSERT).
  * Roles and permissions are controlled here; enforcement is in RLS + RPCs.
  */

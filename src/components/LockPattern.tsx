@@ -4,7 +4,7 @@ import { patternError, pinError } from '../lib/validation';
 
 const DOTS = Array.from({ length: 9 }, (_, i) => i);
 
-/** 3x3 grid pattern ya PIN — set ya view (masked, reveal logged-in users ke liye) */
+/** Set or view a 3×3 unlock pattern or PIN; reveal requires an authenticated user. */
 export function LockPattern({
   mode = 'pattern',
   value,

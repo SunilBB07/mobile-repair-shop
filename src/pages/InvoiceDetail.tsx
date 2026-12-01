@@ -9,7 +9,7 @@ import { money, fmtDate, amountInWords, PAYMENT_MODE_LABEL } from '../lib/format
 import { Button, Card, Badge, Spinner, ErrorBanner, EmptyState, Modal, Field, ResponsiveTable } from '../components/ui';
 import { getSender } from '../lib/whatsapp';
 
-/** A4 / thermal invoice print — CSS print ke through (browser print dialog) */
+/** A4 and thermal invoice layouts using the browser print dialog. */
 function InvoicePrint({ inv, lines }: { inv: Invoice; lines: InvoiceLine[] }) {
   const shop = useShop();
   return (
@@ -302,7 +302,7 @@ export function InvoiceDetailPage() {
         </Card>
       )}
 
-      {/* Print area — screen pe preview, print pe full page */}
+      {/* Preview on screen; use the full page when printing. */}
       <div className="mt-4">
         <InvoicePrint inv={inv} lines={lines} />
       </div>

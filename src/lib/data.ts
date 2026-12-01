@@ -1,3 +1,4 @@
+import { seedDemo } from './demo';
 import { SHOP_DEFAULTS } from './shop-defaults';
 import type {
   Job, JobInput, JobStatus, JobHistoryEntry, Customer,
@@ -863,7 +864,7 @@ export async function signatureSrc(job: Job): Promise<string> {
 }
 
 /* =====================================================================
- * MOCK IMPLEMENTATION (localStorage — demo mode ke liye)
+ * DEMO IMPLEMENTATION (browser-local storage only)
  * ===================================================================== */
 const K = {
   jobs: 'om_jobs',
@@ -912,35 +913,11 @@ const SEED_SETTINGS: Record<string, string> = {
 
 export class MockDataApi implements DataApi {
   constructor() {
-    // One-time fictional fixtures. Clearing site data resets the demo.
-    if (localStorage.getItem('om_demo_seed_v1')) return;
-    const now = new Date().toISOString();
-    const customers: Customer[] = ['Sample Customer A', 'Sample Customer B', 'Sample Customer C'].map((name, i) => ({
-      id: `demo-customer-${i}`, name, mobile: '9XXXXXXXXX', area: 'Sample area', tag: 'Regular', created_at: now,
-    }));
-    const jobs: Job[] = customers.map((c, i) => ({
-      id: `demo-job-${i}`, job_no: `DEMO-000${i + 1}`, customer_id: c.id,
-      customer_name: c.name, customer_mobile: c.mobile,
-      brand: ['Samsung', 'Vivo', 'Apple'][i], model: ['Galaxy A14', 'Y21', 'iPhone 12'][i],
-      problems: ['Display replacement', 'Battery drains quickly', 'Charging port issue'][i],
-      estimate: [1800, 900, 1200][i], advance: 300, warranty_days: 30,
-      status: (['received', 'in_repair', 'ready'] as const)[i],
-      tracking_token: `demo-token-${i}`, photos: [], created_at: now, updated_at: now,
-    }));
-    const items: Item[] = ['USB-C cable', 'Galaxy A14 display', 'Vivo Y21 battery'].map((name, i) => ({
-      id: `demo-item-${i}`, item_code: `ITEM-00${i + 1}`, name,
-      type: i === 0 ? 'Accessory' : 'Spare part', category: i === 0 ? 'Cable' : i === 1 ? 'Display' : 'Battery',
-      brand: ['Generic', 'Samsung', 'Vivo'][i], compatible_models: [i === 1 ? 'Galaxy A14' : i === 2 ? 'Y21' : 'USB-C'],
-      quality: 'A-grade', colour: null, barcode: null, rack: 'A1', buy_price: [80, 1100, 400][i],
-      sell_price: [150, 1800, 900][i], mrp: [199, 2000, 999][i], stock_qty: [24, 2, 6][i],
-      unit: 'pcs', low_stock_level: 3, photo_path: null, active: true, notes: 'Fictional demo item',
-      created_at: now, updated_at: now,
-    }));
-    if (!localStorage.getItem(K.customers)) saveK(K.customers, customers);
-    if (!localStorage.getItem(K.jobs)) saveK(K.jobs, jobs);
-    if (!localStorage.getItem(K.items)) saveK(K.items, items);
-    saveK('om_demo_seed_v1', true);
+    seedDemo();
   }
+
+  private invoices(): Invoice[] { return load<Invoice[]>('om_invoices', []); }
+  private invoicePaymentRows(): Payment[] { return load<Payment[]>('om_invoice_payments', []); }
 
   private jobs(): Job[] { return load<Job[]>(K.jobs, []); }
   private setJobs(j: Job[]) { saveK(K.jobs, j); }
@@ -951,7 +928,7 @@ export class MockDataApi implements DataApi {
   private settings(): Record<string, string> {
     const s = load<Record<string, string>>(K.settings, {});
     if (!s || Object.keys(s).length === 0) { saveK(K.settings, SEED_SETTINGS); return SEED_SETTINGS; }
-    return s;
+    return { ...SEED_SETTINGS, ...s };
   }
 
   async listJobs(): Promise<Job[]> {
@@ -1099,7 +1076,7 @@ export class MockDataApi implements DataApi {
     saveK(K.settings, s);
   }
   async uploadPhoto(_jobId: string, dataUrl: string, _name: string): Promise<string> {
-    return dataUrl; // mock mode: data URL sidha photos array mein rahega
+    return dataUrl; // Demo mode keeps the data URL in the local photos array.
   }
   async deletePhoto(): Promise<void> { /* mock: removes the photo from the photos array */ }
   async uploadSignature(_jobId: string, dataUrl: string, _name: string): Promise<string> {
@@ -1385,7 +1362,7 @@ export class MockDataApi implements DataApi {
     this.setPurchases(list);
   }
   private purchaseLines(purchaseId: string): { item_id: string; qty: number; buy_price: number }[] {
-    // mock mode: lines are not stored in purchase — the original movement is used to reversechase items localStorage
+    // Demo purchase lines are read from browser-local storage.
     const lines = load<{ item_id: string; qty: number; buy_price: number }[]>(`om_plines_${purchaseId}`, []);
     return lines;
   }
@@ -1415,17 +1392,28 @@ export class MockDataApi implements DataApi {
   async supplierPayments(supplierId: string): Promise<SupplierPayment[]> {
     return this.payments().filter((sp) => sp.supplier_id === supplierId);
   }
-  /* ---- Phase 4 stubs (mock) ---- */
+  /* ---- Read-only demo invoices; billing mutations require a connected backend. ---- */
   async createJobInvoice(_jobId: string, _input: BillInput): Promise<Invoice> {
     throw new Error('Billing is not supported in mock mode - use Supabase mode');
   }
   async createCounterSale(_input: BillInput & { customerName?: string; customerMobile?: string }): Promise<Invoice> {
     throw new Error('Billing is not supported in mock mode - use Supabase mode');
   }
-  async listInvoices(): Promise<Invoice[]> { return []; }
-  async getInvoice(_id: string): Promise<Invoice> { throw new Error('Bill not found'); }
-  async invoiceLines(_invoiceId: string): Promise<InvoiceLine[]> { return []; }
-  async invoicePayments(_invoiceId: string): Promise<Payment[]> { return []; }
+  async listInvoices(opts: { type?: InvoiceType; status?: string; q?: string; limit?: number } = {}): Promise<Invoice[]> {
+    return this.invoices().filter(i => (!opts.type || i.type === opts.type) && (!opts.status || i.status === opts.status) &&
+      (!opts.q || `${i.invoice_no} ${i.customer_name}`.toLowerCase().includes(opts.q.toLowerCase()))).slice(0, opts.limit ?? 50);
+  }
+  async getInvoice(id: string): Promise<Invoice> {
+    const invoice = this.invoices().find(i => i.id === id);
+    if (!invoice) throw new Error('Bill not found');
+    return invoice;
+  }
+  async invoiceLines(invoiceId: string): Promise<InvoiceLine[]> {
+    return load<InvoiceLine[]>('om_invoice_lines', []).filter(l => l.invoice_id === invoiceId);
+  }
+  async invoicePayments(invoiceId: string): Promise<Payment[]> {
+    return this.invoicePaymentRows().filter(p => p.invoice_id === invoiceId);
+  }
   async recordPayment(): Promise<Payment> { throw new Error('Payment is not supported in mock mode'); }
   async invoiceReturns(_invoiceId: string): Promise<Return[]> { return []; }
   async createReturn(): Promise<Return> { throw new Error('Returns are not supported in mock mode'); }
@@ -1433,12 +1421,30 @@ export class MockDataApi implements DataApi {
   async markJobDelivered(jobId: string, _reason?: string): Promise<Job> {
     return this.getJob(jobId).then((j) => ({ ...j, status: 'delivered', delivered_at: new Date().toISOString() } as Job));
   }
-  async getDues(): Promise<DueEntry[]> { return []; }
+  async getDues(): Promise<DueEntry[]> {
+    return this.invoices().filter(i => i.status === 'final' && i.balance_due > 0).map(i => ({
+      type: i.type, billed_on: i.billed_on, invoice_id: i.id, invoice_no: i.invoice_no,
+      balance_due: i.balance_due, days_pending: 0, customer_name: i.customer_name, customer_mobile: i.customer_mobile,
+    }));
+  }
   async getDayClose(): Promise<DayCloseSummary> {
-    return { today: istToday(), sales_total: 0, sales_count: 0, cash: 0, upi: 0, card: 0, bank: 0, collection_total: 0, cash_expenses: 0, net_cash_in_hand: 0, returns_total: 0, dues_created: 0, dues_created_count: 0, dues_collected: 0, total_dues: 0 };
+    const today = istToday();
+    const invoices = this.invoices().filter(i => i.billed_on === today && i.status === 'final');
+    const payments = this.invoicePaymentRows().filter(p => p.status === 'active' && new Date(p.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) === today);
+    const modeTotal = (mode: BillPaymentMode) => payments.filter(p => p.mode === mode).reduce((sum, p) => sum + p.amount, 0);
+    const cash = modeTotal('cash');
+    const cashExpenses = await this.todayCashExpenses();
+    const dueInvoices = invoices.filter(i => i.balance_due > 0);
+    return { today, sales_total: invoices.reduce((sum, i) => sum + i.total, 0), sales_count: invoices.length,
+      cash, upi: modeTotal('upi'), card: modeTotal('card'), bank: modeTotal('bank'),
+      collection_total: payments.reduce((sum, p) => sum + p.amount, 0), cash_expenses: cashExpenses,
+      net_cash_in_hand: cash - cashExpenses, returns_total: 0,
+      dues_created: dueInvoices.reduce((sum, i) => sum + i.balance_due, 0), dues_created_count: dueInvoices.length,
+      dues_collected: 0, total_dues: (await this.getDues()).reduce((sum, d) => sum + d.balance_due, 0) };
   }
   async billingStats(): Promise<BillingStats> {
-    return { today_sales: 0, today_collection: 0, total_dues: 0 };
+    const day = await this.getDayClose();
+    return { today_sales: day.sales_total, today_collection: day.collection_total, total_dues: day.total_dues };
   }
   async getMyPermissions(): Promise<string[]> {
     const role = load<{ role?: string }>('om_user', {}).role;
@@ -1452,7 +1458,12 @@ export class MockDataApi implements DataApi {
   }
   async getCustomerDetail(id: string): Promise<CustomerDetail> {
     const c = this.customers().find((x) => x.id === id) || { id, name: '', mobile: '' };
-    return { customer: c, jobs: [], bills: [], payments: [], returns: [], due: 0, total_spent: 0, job_advance: 0, job_pending: 0, devices: [] };
+    const jobs = this.jobs().filter(j => j.customer_id === id);
+    const bills = this.invoices().filter(i => i.customer_mobile === c.mobile);
+    const ids = new Set(bills.map(i => i.id));
+    return { customer: c, jobs, bills, payments: this.invoicePaymentRows().filter(p => ids.has(p.invoice_id)), returns: [],
+      due: bills.reduce((sum, i) => sum + i.balance_due, 0), total_spent: bills.reduce((sum, i) => sum + i.total, 0),
+      job_advance: jobs.reduce((sum, j) => sum + j.advance, 0), job_pending: 0, devices: [] };
   }
   async createCustomerFull(input: { name: string; mobile: string; altMobile?: string | null; area?: string | null; notes?: string | null; tag: CustomerTag }): Promise<Customer> {
     const c: Customer = { id: crypto.randomUUID(), name: input.name, mobile: input.mobile, alt_mobile: input.altMobile, area: input.area, notes: input.notes, tag: input.tag, address: null, created_at: new Date().toISOString() };
@@ -1470,8 +1481,18 @@ export class MockDataApi implements DataApi {
   }
   async customerDueTotal(): Promise<number> { return 0; }
 
-  async listExpenses(): Promise<Expense[]> { return []; }
-  async expenseTotals(): Promise<{ category: string; total: number; cash: number; upi: number; bank: number }[]> { return []; }
+  async listExpenses(opts: { from?: string | null; to?: string | null; category?: string; mode?: string } = {}): Promise<Expense[]> {
+    return this.expenses().filter(e => e.status === 'active' && (!opts.from || e.expense_date >= opts.from) &&
+      (!opts.to || e.expense_date <= opts.to) && (!opts.category || e.category === opts.category) && (!opts.mode || e.mode === opts.mode));
+  }
+  async expenseTotals(opts: { from?: string | null; to?: string | null } = {}): Promise<{ category: string; total: number; cash: number; upi: number; bank: number }[]> {
+    const rows = await this.listExpenses(opts);
+    return [...new Set(rows.map(e => e.category))].map(category => {
+      const group = rows.filter(e => e.category === category);
+      const total = (mode?: string) => group.filter(e => !mode || e.mode === mode).reduce((sum, e) => sum + e.amount, 0);
+      return { category, total: total(), cash: total('cash'), upi: total('upi'), bank: total('bank') };
+    });
+  }
   async createExpense(input: { expenseDate: string; category: string; amount: number; mode: 'cash' | 'upi' | 'bank'; note?: string | null; billPhotoPath?: string | null }): Promise<Expense> {
     const e: Expense = { id: crypto.randomUUID(), expense_date: input.expenseDate, category: input.category, amount: input.amount, mode: input.mode, note: input.note, bill_photo_path: input.billPhotoPath, status: 'active', created_at: new Date().toISOString() };
     this.setExpenses([e, ...this.expenses()]);
@@ -1479,30 +1500,55 @@ export class MockDataApi implements DataApi {
   }
   async updateExpense(): Promise<Expense> { throw new Error('mock'); }
   async softDeleteExpense(): Promise<void> { /* mock */ }
-  async todayCashExpenses(): Promise<number> { return 0; }
+  async todayCashExpenses(): Promise<number> {
+    return (await this.listExpenses({ from: istToday(), to: istToday(), mode: 'cash' })).reduce((sum, e) => sum + e.amount, 0);
+  }
   async listExpenseCategories(): Promise<ExpenseCategory[]> {
     return ['Rent', 'Light bill', 'Salary', 'Tea/nasta', 'Transport', 'Internet/recharge', 'Repair tools', 'Marketing', 'Other'].map((n, i) => ({ name: n, sort_order: i + 1, active: true }));
   }
   async updateExpenseCategories(): Promise<void> { /* mock */ }
 
-  async reportSales(): Promise<SalesReportRow[]> { return []; }
-  async reportProfit(): Promise<ProfitReport> {
-    return { sales: 0, parts_cost: 0, expenses: 0, gross_profit: 0, net_profit: 0, last_month_sales: 0, last_month_expenses: 0, last_month_net_profit: 0, sales_delta: 0, net_delta: 0 };
+  async reportSales(from: string, to: string): Promise<SalesReportRow[]> {
+    const invoices = this.invoices().filter(i => i.status === 'final' && i.billed_on >= from && i.billed_on <= to);
+    return [...new Set(invoices.map(i => i.billed_on))].sort().map(day => {
+      const rows = invoices.filter(i => i.billed_on === day);
+      const ids = new Set(rows.map(i => i.id));
+      const payments = this.invoicePaymentRows().filter(p => ids.has(p.invoice_id) && p.status === 'active');
+      const mode = (m: BillPaymentMode) => payments.filter(p => p.mode === m).reduce((sum, p) => sum + p.amount, 0);
+      return { day, invoice_type: 'all', invoice_count: rows.length, sales: rows.reduce((sum, i) => sum + i.total, 0),
+        cash: mode('cash'), upi: mode('upi'), card: mode('card'), bank: mode('bank'),
+        due: rows.reduce((sum, i) => sum + i.balance_due, 0), discount: rows.reduce((sum, i) => sum + i.discount, 0), returns_amount: 0, gst: 0 };
+    });
+  }
+  async reportProfit(from: string, to: string): Promise<ProfitReport> {
+    const rows = await this.reportSales(from, to);
+    const sales = rows.reduce((sum, r) => sum + r.sales, 0);
+    const expenses = (await this.listExpenses({ from, to })).reduce((sum, e) => sum + e.amount, 0);
+    const invoiceIds = new Set(this.invoices().filter(i => i.billed_on >= from && i.billed_on <= to && i.status === 'final').map(i => i.id));
+    const partsCost = load<InvoiceLine[]>('om_invoice_lines', []).filter(l => invoiceIds.has(l.invoice_id))
+      .reduce((sum, l) => sum + (this.items().find(i => i.id === l.item_id)?.buy_price ?? 0) * l.qty, 0);
+    return { sales, parts_cost: partsCost, expenses, gross_profit: sales - partsCost, net_profit: sales - partsCost - expenses,
+      last_month_sales: 0, last_month_expenses: 0, last_month_net_profit: 0, sales_delta: 0, net_delta: 0 };
   }
   async reportRepairs(): Promise<RepairsReport> {
     return { received: 0, ready: 0, delivered: 0, cancelled: 0, avg_turnaround_days: 0, top_problems: [], top_brands: [], technician_counts: [] };
   }
   async reportStock(): Promise<StockReport> {
-    return { total_value: 0, low_stock: [], dead_stock: [], top_selling: [] };
+    return { total_value: this.items().reduce((sum, i) => sum + i.buy_price * i.stock_qty, 0),
+      low_stock: this.items().filter(i => i.stock_qty <= i.low_stock_level).map(i => ({ id: i.id, name: i.name, item_code: i.item_code, stock: i.stock_qty, low_level: i.low_stock_level })),
+      dead_stock: [], top_selling: [] };
   }
   async reportPurchases(): Promise<PurchasesReport> {
     return { purchases: [], supplier_dues: [] };
   }
   async reportCustomerDues(): Promise<CustomerDueRow[]> { return []; }
-  async reportExpenses(): Promise<ExpenseReportRow[]> { return []; }
+  async reportExpenses(from: string, to: string): Promise<ExpenseReportRow[]> {
+    const rows = await this.listExpenses({ from, to });
+    return (await this.expenseTotals({ from, to })).map(r => ({ ...r, count: rows.filter(e => e.category === r.category).length }));
+  }
 }
 
-/** Factory — mock ya sach Supabase */
+/** Select the development demo adapter or the connected Supabase adapter. */
 export function getDataApi(): DataApi {
   return IS_MOCK ? new MockDataApi() : new SupabaseDataApi();
 }

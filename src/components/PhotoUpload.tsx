@@ -4,7 +4,7 @@ import { compressImage } from '../lib/supabase';
 import { photoSrc, getDataApi } from '../lib/data';
 import type { Job } from '../lib/types';
 
-/** Private bucket photo — thumbnail ke liye signed URL ya mock data URL */
+/** Private photo thumbnail using a signed URL or a demo data URL. */
 export function JobPhoto({ job, idx }: { job: Job; idx: number }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
