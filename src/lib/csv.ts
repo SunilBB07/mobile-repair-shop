@@ -6,7 +6,7 @@ export function toCsv(rows: (string | number)[][]): string {
       r
         .map((cell) => {
           const s = String(cell ?? '');
-          // comma, quote, newline ka khatir quote wrap
+          // Quote fields containing commas, quotes or newlines.
           if (/[",\n]/.test(s)) {
             return `"${s.replace(/"/g, '""')}"`;
           }
@@ -19,7 +19,7 @@ export function toCsv(rows: (string | number)[][]): string {
 
 export function downloadCsv(filename: string, rows: (string | number)[][]): void {
   const csv = toCsv(rows);
-  // BOM ke saath — Excel correct dikhega
+  // Include a BOM for correct text encoding in Excel.
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

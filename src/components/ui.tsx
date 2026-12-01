@@ -247,7 +247,7 @@ export function Modal({ title, onClose, children }: { title: ReactNode; onClose:
   );
 }
 
-/** Phone ke liye bottom sheet — same as Modal but tuned */
+/** Phone-friendly bottom sheet using the shared modal. */
 export const BottomSheet = Modal;
 
 /* ------------------------------------------------------------------ *
@@ -262,7 +262,7 @@ export function ErrorBanner({ message }: { message: string }) {
 }
 
 /* ------------------------------------------------------------------ *
- * ResponsiveTable — phone pe cards, sm+ pe table
+ * ResponsiveTable — cards on phones, a table on larger screens.
  * ------------------------------------------------------------------ */
 interface RespColumn<T> {
   key: string;

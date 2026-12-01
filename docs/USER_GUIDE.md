@@ -86,7 +86,7 @@ Open **Bills** to find an invoice. On its detail screen you can check lines, pay
 
 For returns and cancellations, use the dedicated action, read its stock/payment effects and enter a reason. Only authorized staff should do this. Do not delete a bill just to hide a mistake.
 
-> **Screenshot placeholder — Bills / Invoice Detail / repair billing:** capture a complete fictional invoice in a connected test project. Demo billing writes are not supported.
+> **Screenshot placeholder — Bills / Invoice Detail / repair billing:** capture a complete fictional invoice in a connected test project. The demo includes read-only sample invoices; creating new bills needs Supabase.
 
 ## 10. Stock / Items and Item Detail
 
@@ -151,7 +151,7 @@ Review today's sales, collections, returns, dues and expenses. Count actual cash
 
 Choose a date range and report: sales, profit, repairs, stock, purchases, customer dues or expenses. Compare the totals with bills and payments. Profit depends on accurate purchase costs and expenses. Export only to a trusted private location. Reports do not replace accounting or tax advice.
 
-<img src="images/screenshots/reports.png" width="280" alt="Reports interface; demo reports contain zero or empty values" />
+<img src="images/screenshots/reports.png" width="280" alt="Reports interface; sales report with fictional invoices" />
 
 ## 19. Staff & Roles — owner work
 

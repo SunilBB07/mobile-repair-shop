@@ -44,7 +44,7 @@ function rangeDates(key: RangeKey, custom: { from: string; to: string }): { from
 }
 
 const RANGES: [RangeKey, string][] = [
-  ['today', 'Today'], ['yesterday', 'Yesterday'], ['this_week', 'Hazaar week'],
+  ['today', 'Today'], ['yesterday', 'Yesterday'], ['this_week', 'This week'],
   ['this_month', 'This month'], ['last_month', 'Last month'], ['custom', 'Custom'],
 ];
 

@@ -2,6 +2,18 @@
 
 Notable changes are recorded here. This file does not imply a GitHub release or tag has been published.
 
+## Unreleased
+
+### Polished
+
+- Original three-phone hero and consistent 2× phone screenshots with populated fictional records.
+- Expanded development demo: ten repairs, five read-only invoices with payments, fifteen stock items, three suppliers and two expenses.
+- Demo dashboard, sales report and daily cash totals calculated from sample data.
+- Removed the duplicated Cash / UPI / Card+Bank row from the dashboard.
+- Staff-function deployment is manual-only and skips cleanly when its optional repository configuration is missing.
+- README navigation, one-command demo instructions and a guided Cloudflare deployment entry point.
+- Removed duplicate legacy images and internal project-check notes; standardized developer comments.
+
 ## [1.0.0] — 2026-12-01
 
 ### Included app capabilities

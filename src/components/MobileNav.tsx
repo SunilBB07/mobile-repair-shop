@@ -5,7 +5,7 @@ import { usePermissions } from '../lib/permissions';
 import { BarChart3, ClipboardList, Coins, DatabaseBackup, Home, LogOut, Menu, Package, Receipt, ScrollText, Settings, ShoppingBag, Store, UserCog, Users, Wallet, Wrench, X } from 'lucide-react';
 
 /* ------------------------------------------------------------------ *
- * Android back button se menu band ho — popstate listener
+ * Close the menu on Android back navigation using popstate.
  * ------------------------------------------------------------------ */
 function useBackClose(active: boolean, onClose: () => void) {
   const handle = useCallback(() => onClose(), [onClose]);

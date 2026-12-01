@@ -20,13 +20,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* tabular figures — numbers ek line pe rahe */
+/* Tabular figures keep numbers aligned. */
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
 }
 
-/* big tap targets — ek haath se use */
+/* Large tap targets for one-handed use. */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold transition active:scale-[0.97] select-none disabled:opacity-50 min-h-[44px];
@@ -111,7 +111,7 @@ body {
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; left: 0; top: 0; width: 100%; }
   .no-print { display: none !important; }
-  /* ResponsiveTable — print mein table dikhaye, cards chhup jaye */
+  /* ResponsiveTable — print the table and hide the cards. */
   .sm\:block { display: block !important; }
   .sm\:hidden { display: none !important; }
 }

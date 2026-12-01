@@ -11,7 +11,7 @@ interface BackupRow {
   created_at: string;
 }
 
-/** Tables jo backup mein shamil hain (owner full backup) */
+/** Tables included in the full owner export. */
 const BACKUP_TABLES = [
   'jobs',
   'customers',
@@ -41,9 +41,9 @@ function fmtDate(iso: string) {
 }
 
 /**
- * Backup & Export — owner ke liye.
+ * Backup and export tools for owners.
  * Pehla option: right now ek full JSON dump download (client-side, tables RLS-readable).
- * Dusra option: Cloudflare cron ki nightly backups ki list (private storage mein rahti hain).
+ * Scheduled Cloudflare backups are listed separately and kept in private Storage.
  * Restore is not in the app — follow the README steps.
  */
 export function BackupPage() {
@@ -69,7 +69,7 @@ export function BackupPage() {
     void load();
   }, [load]);
 
-  /** Owner full backup — sab tables RLS check ke saath fetch karke ek JSON file */
+  /** Export all permitted tables to one JSON file, respecting RLS. */
   const downloadBackup = async () => {
     if (!supabase) return;
     setBusy(true);

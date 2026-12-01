@@ -229,7 +229,7 @@ export function JobDetailPage() {
         </Card>
       )}
 
-      {/* tracking link — customer ko status dekhne ke liye */}
+      {/* Private customer tracking link. */}
       {job && (
         <Card className="mb-4">
           <h2 className="font-bold mb-2 text-ink-700">Tracking link</h2>

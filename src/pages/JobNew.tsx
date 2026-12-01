@@ -57,7 +57,7 @@ export function JobNewPage() {
   const toggle = <T,>(arr: T[], v: T, set: (x: T[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-  // Customer detail se "new job" button — customer pre-select karke
+  // Preselect the customer when intake starts from Customer Detail.
   useEffect(() => {
     const cid = searchParams.get('customer');
     if (!cid) return;

@@ -1,9 +1,9 @@
 /**
- * src/lib/strings.ts — Sab UI text ka ek hi source (English).
+ * Shared English UI copy.
  *
  * Database values / RPC names do not change — only user-facing text is kept here
  * so the text can be changed easily later.
- * Tone: buttons/headings ke liye Title Case, messages ke liye sentence case.
+ * Use title case for buttons/headings and sentence case for messages.
  */
 
 import type { BillPaymentMode, JobStatus, Role } from './types';
@@ -62,7 +62,7 @@ export const relDays = (n: number): string => `${n} day${n === 1 ? '' : 's'} ago
 export const AUTH = {
   appName: 'Mobile Repair Shop Manager',
   tagline: 'Mobile Repair Shop — repair, billing and inventory',
-  demoMode: 'Demo: fictional data, saved only in this browser. Use owner@example.com or staff@example.com with code 123456, or any demo password of at least 6 characters. Billing, reports, staff invites and backups need Supabase.',
+  demoMode: 'Demo: fictional data, saved only in this browser. Use owner@example.com or staff@example.com with code 123456, or any demo password of at least 6 characters. Sample invoices and sales reports are included. Billing changes, staff invites and backups need Supabase.',
   email: 'Email',
   emailPlaceholder: 'Your email',
   password: 'Password',

@@ -113,9 +113,20 @@ You can also set `APP_ORIGIN` through **Supabase → Edge Functions → Secrets*
 
 Supabase injects `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` into the function automatically. Do not put the service-role key in frontend environment variables.
 
-### Optional GitHub deployment workflow
+### Optional GitHub deployment workflow (manual only)
 
-The repo includes `.github/workflows/deploy-invite-staff.yml`. To use it, open **GitHub → your fork → Settings → Secrets and variables → Actions**. Add secret `SUPABASE_ACCESS_TOKEN` and repository variable `SUPABASE_PROJECT_REF`. Then run the workflow from **Actions**, or change the function on `main`. Set `APP_ORIGIN` separately in Supabase. This workflow is optional; CI builds do not need Supabase secrets.
+The optional workflow `.github/workflows/deploy-invite-staff.yml` **never runs on a push or pull request**. Public copies need no Supabase secrets for CI. To enable function deployment for your own shop:
+
+1. Sign in to Supabase. Open your **account settings → Access Tokens** and create a personal access token. Keep it private. This is not your project's anon key or service-role key.
+2. Open **your GitHub fork → Settings → Secrets and variables → Actions → Secrets**.
+3. Click **New repository secret**. Name it `SUPABASE_ACCESS_TOKEN`, paste the token as its value, and click **Add secret**.
+4. Switch to the **Variables** tab and click **New repository variable**.
+5. Name it `SUPABASE_PROJECT_REF`. Enter your own project's reference ID from **Supabase → Project Settings → General**. It is the identifier before `.supabase.co` in your project URL. Click **Add variable**.
+6. Open your fork's **Actions → Deploy invite-staff Edge Function → Run workflow**. Select the branch containing your function and click **Run workflow**.
+7. Read the workflow summary. If either setting is missing, it finishes successfully with **Deployment skipped** and instructions. It does not install the CLI or attempt deployment. Once both are set, run it again.
+8. Set `APP_ORIGIN` separately in Supabase as described in B2. Test an invitation in your own test project.
+
+Never paste the access token into source files, issues, screenshots, build variables beginning with `VITE_`, or public chat. No values from the author's account are required.
 
 ## Part C — Deploy on Cloudflare Workers
 
