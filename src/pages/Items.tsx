@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Package, Search, X, Boxes, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Item, ItemStaff, ItemType, ItemFacet } from '../lib/types';
 import { getDataApi } from '../lib/data';
 import { supabase, IS_MOCK } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { Button, Card, EmptyState, Skeleton, ErrorBanner } from '../components/ui';
 import { ItemForm } from '../components/ItemForm';
-import { BarcodeScanner } from '../components/BarcodeScanner';
+import { ScanButton } from '../components/ScanButton';
 
 const PAGE_SIZE = 30;
 const LAST_TYPE_KEY = 'items_last_type';
@@ -30,6 +30,8 @@ function splitList(v: string | undefined): string[] {
 
 export function ItemsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const scanRequestRef = useRef(0);
   const isOwner = user?.role === 'owner';
 
   const [settings, setSettings] = useState<Record<string, string>>({});
@@ -173,15 +175,57 @@ export function ItemsPage() {
 
   const submitModel = () => {
     const m = modelQuery.trim();
-    setModelSubmitted(m);
-    setItems(null);
-    void load(1, true);
+    if (m === modelSubmitted) {
+      setItems(null);
+      void load(1, true);
+    } else {
+      // The debounced effect reloads with the new model, not the previous closure.
+      setModelSubmitted(m);
+    }
   };
   const clearModel = () => {
     setModelMode(false);
     setModelQuery('');
     setModelSubmitted('');
   };
+
+  useEffect(() => () => { scanRequestRef.current += 1; }, []);
+
+  const scanBarcode = useCallback(async (code: string) => {
+    const request = ++scanRequestRef.current;
+    setQ(code);
+    setCategory('');
+    setBrand('');
+    setLowOnly(false);
+    setOutOnly(false);
+    setModelQuery('');
+    setModelSubmitted('');
+    setModelMode(false);
+    setError(null);
+    try {
+      const api = getDataApi();
+      const matches: (Item | ItemStaff)[] = [];
+      const seen = new Set<string>();
+      // Search every item type, using the caller's existing owner/staff API.
+      // Check all result pages before treating a barcode as unique.
+      for (let pageNum = 1; ; pageNum += 1) {
+        const opts = { q: code, page: pageNum, limit: PAGE_SIZE };
+        const rows = isOwner ? await api.listItems(opts) : await api.listItemsStaff(opts);
+        if (request !== scanRequestRef.current) return;
+        const fresh = rows.filter(row => !seen.has(row.id));
+        for (const row of fresh) {
+          seen.add(row.id);
+          if (row.barcode === code) matches.push(row);
+        }
+        const total = (rows[0] as { total_count?: number } | undefined)?.total_count;
+        if (matches.length > 1 || fresh.length === 0 || rows.length < PAGE_SIZE || (total !== undefined && seen.size >= Number(total))) break;
+      }
+      if (matches.length === 1) navigate(`/items/${matches[0].id}`);
+      else if (matches.length > 1 && !matches.some(item => item.type === type)) setType(matches[0].type);
+    } catch (cause) {
+      if (request === scanRequestRef.current) setError(cause instanceof Error ? cause.message : 'Could not look up this barcode. Try searching by name.');
+    }
+  }, [isOwner, navigate, type]);
 
   const ItemCard = ({ i }: { i: Item | ItemStaff }) => {
     const low = i.stock_qty <= i.low_stock_level;
@@ -264,29 +308,54 @@ export function ItemsPage() {
         {brand && (<><ChevronRight size={12} className="inline" /><button className="text-brand-700 font-semibold" onClick={() => setBrand('')}>{brand}</button></>)}
       </div>
 
-      {/* Search + scan + find-by-model */}
-      <div className="flex gap-2 mb-3">
-        <input
-          className="input"
-          placeholder="Search name, brand, model or barcode…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <BarcodeScanner label="Scan" onResult={(code) => setQ(code)} />
+      {/* Keep the item search independent of the model filter on narrow phones. */}
+      <div className="mb-3 flex min-w-0 flex-col gap-2">
+        <div className="relative flex w-full min-w-0 items-center rounded-xl border border-ink-300 bg-white pr-1 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-200">
+          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-2 text-ink-400" />
+          <input
+            className="min-w-0 flex-1 rounded-xl bg-transparent py-3 pl-7 pr-0 text-base placeholder:tracking-tight placeholder:text-ink-400 focus:outline-none"
+            aria-label="Search items"
+            placeholder="Search name, brand, model or barcode"
+            value={q}
+            onChange={(event) => { scanRequestRef.current += 1; setQ(event.target.value); }}
+          />
+          {q && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100"
+              onClick={() => { scanRequestRef.current += 1; setQ(''); }}
+            ><X size={18} aria-hidden="true" /></button>
+          )}
+          <ScanButton onResult={scanBarcode} />
+        </div>
         {modelMode ? (
-          <div className="flex gap-1">
+          <form
+            className="flex w-full min-w-0 items-center gap-2"
+            onSubmit={(event) => { event.preventDefault(); scanRequestRef.current += 1; submitModel(); }}
+          >
             <input
-              className="input min-w-0"
-              placeholder="Phone model…"
+              className="input min-w-0 flex-1 !text-base"
+              aria-label="Phone model"
+              placeholder="Phone model"
+              list="item-phone-models"
               value={modelQuery}
-              onChange={(e) => setModelQuery(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') submitModel(); }}
+              onChange={(event) => setModelQuery(event.target.value)}
+              autoFocus
             />
-            <Button size="sm" onClick={submitModel}>Find</Button>
-            <Button size="sm" variant="secondary" onClick={clearModel}><X size={14} className="inline" /></Button>
-          </div>
+            <datalist id="item-phone-models">{modelNames.map(model => <option key={model} value={model} />)}</datalist>
+            <Button type="submit" size="sm" className="shrink-0">Find</Button>
+            <button
+              type="button"
+              aria-label="Clear model filter"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-white"
+              onClick={() => { scanRequestRef.current += 1; clearModel(); }}
+            ><X size={18} aria-hidden="true" /></button>
+          </form>
         ) : (
-          <Button size="sm" variant="secondary" onClick={() => setModelMode(true)}><Search size={14} className="inline" /> Model</Button>
+          <button type="button" className="chip chip-off self-start" onClick={() => setModelMode(true)}>
+            <Search size={14} aria-hidden="true" className="mr-1.5" /> Find by model
+          </button>
         )}
       </div>
       {modelSubmitted && (
