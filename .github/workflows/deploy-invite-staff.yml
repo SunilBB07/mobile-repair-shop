@@ -1,0 +1,37 @@
+name: Deploy invite-staff Edge Function
+
+# Deploys the invite-staff Edge Function to the Supabase project whenever its
+# code changes on main. Uses a Supabase personal access token (SUPABASE_ACCESS_TOKEN)
+# stored as a GitHub repository secret. The service role key is NOT stored here —
+# Supabase injects SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY automatically inside
+# Edge Functions at runtime.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'supabase/functions/invite-staff/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Link project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase link --project-ref YOUR-PROJECT-REF
+
+      - name: Deploy invite-staff function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy invite-staff --project-ref YOUR-PROJECT-REF

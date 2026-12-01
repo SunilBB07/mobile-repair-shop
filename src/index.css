@@ -1,0 +1,138 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-100 text-ink-800 antialiased font-sans;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* tabular figures — numbers ek line pe rahe */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* big tap targets — ek haath se use */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold transition active:scale-[0.97] select-none disabled:opacity-50 min-h-[44px];
+  }
+  .btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800 shadow-soft; }
+  .btn-secondary { @apply btn bg-white text-ink-700 border border-ink-200 hover:border-brand-500; }
+  .btn-ghost { @apply btn bg-transparent text-brand-700 hover:bg-brand-50; }
+  .btn-danger { @apply btn bg-danger-600 text-white hover:bg-danger-700; }
+  .btn-sm { @apply px-3 py-2 text-sm min-h-[36px]; }
+  .input {
+    @apply w-full rounded-xl border border-ink-300 bg-white px-4 py-3 text-base placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
+  }
+  .label { @apply block text-sm font-semibold text-ink-600 mb-1.5; }
+  .card { @apply rounded-card bg-white border border-ink-200 shadow-soft; }
+  .chip {
+    @apply inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-sm font-semibold transition min-h-[44px];
+  }
+  .chip-off { @apply border-ink-300 text-ink-600 bg-white hover:border-brand-400 hover:text-brand-700; }
+  .chip-on { @apply border-brand-600 bg-brand-700 text-white; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold; }
+  /* StatCard amounts: shrink to fit, never truncate. text-lg below 390px, text-xl from 390px. */
+  .stat-amount { font-size: clamp(1.125rem, 5.2vw, 1.5rem); line-height: 1.1; }
+  /* Horizontal-scroll container with hidden scrollbar (status chip rows) */
+  .chip-row {
+    @apply flex gap-2 overflow-x-auto pb-2 mb-3;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+
+  /* Generic horizontal scroll with hidden scrollbar */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Count badge on status filter chips — color matches the status.
+     Zero counts use the muted .chip-count-zero. */
+  .chip-count {
+    @apply inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full
+           text-[12px] font-bold tabular-nums leading-none shrink-0;
+  }
+  .chip-count-received { @apply bg-info-100 text-info-700; }
+  .chip-count-in_repair { @apply bg-warning-100 text-warning-700; }
+  .chip-count-ready { @apply bg-success-100 text-success-700; }
+  .chip-count-delivered { @apply bg-brand-100 text-brand-700; }
+  .chip-count-zero { @apply bg-ink-100 text-ink-400; }
+
+  /* Active chip: filled brand, white label, white badge with brand number */
+  .chip-count-on { @apply bg-white text-brand-700; }
+}
+
+/* skeletons */
+.skeleton {
+  @apply animate-pulse rounded-lg bg-ink-200;
+}
+
+/* status badge colors */
+.badge-received { @apply bg-info-100 text-info-700; }
+.badge-checking { @apply bg-info-100 text-info-700; }
+.badge-waiting_approval { @apply bg-warning-100 text-warning-700; }
+.badge-waiting_part { @apply bg-warning-100 text-warning-700; }
+.badge-in_repair { @apply bg-warning-100 text-warning-700; }
+.badge-ready { @apply bg-success-100 text-success-700; }
+.badge-delivered { @apply bg-ink-200 text-ink-700; }
+.badge-not_repairable { @apply bg-danger-100 text-danger-700; }
+.badge-returned { @apply bg-ink-200 text-ink-600; }
+.badge-cancelled { @apply bg-danger-100 text-danger-700; }
+.badge-active { @apply bg-success-100 text-success-700; }
+.badge-inactive { @apply bg-ink-200 text-ink-600; }
+
+/* ================= PRINT STYLES ================= */
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-print { display: none !important; }
+  /* ResponsiveTable — print mein table dikhaye, cards chhup jaye */
+  .sm\:block { display: block !important; }
+  .sm\:hidden { display: none !important; }
+}
+
+/* A4 job card */
+.print-a4 {
+  width: 186mm;
+  font-size: 11px;
+  color: #111;
+}
+.print-a4 table { width: 100%; border-collapse: collapse; }
+.print-a4 th, .print-a4 td { border: 0.4pt solid #999; padding: 4px 6px; text-align: left; }
+.print-a4 h1 { font-size: 17px; margin-bottom: 2px; }
+
+/* thermal 58mm / 80mm */
+@page thermal58 { size: 58mm auto; margin: 2mm; }
+@page thermal80 { size: 80mm auto; margin: 2mm; }
+
+.print-thermal-58 { width: 52mm; font-size: 9px; color: #111; }
+.print-thermal-80 { width: 72mm; font-size: 10px; color: #111; }
+.print-thermal table { width: 100%; border-collapse: collapse; }
+.print-thermal th, .print-thermal td { padding: 1px 3px; text-align: left; }
+.print-thermal h1 { font-size: 12px; }
+.print-thermal .mono { font-family: monospace; }

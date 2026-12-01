@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "odhavshopmanager",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "compatibility_date": "2025-01-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co",
+    "SUPABASE_SERVICE_KEY": "REPLACE_WITH_SUPABASE_SERVICE_KEY"
+  },
+  "triggers": {
+    "crons": ["15 2 * * *"]
+  },
+  "headers": [
+    {
+      "source": "/.*",
+      "headers": [
+        { "name": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://YOUR-PROJECT-REF.supabase.co https://*.supabase.co; manifest-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
+        { "name": "X-Frame-Options", "value": "DENY" },
+        { "name": "X-Content-Type-Options", "value": "nosniff" },
+        { "name": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "name": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+        { "name": "X-XSS-Protection", "value": "1; mode=block" }
+      ]
+    }
+  ]
+}
