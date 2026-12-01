@@ -1,5 +1,5 @@
 -- =====================================================================
--- OdhavMobs Shop Manager — Phase 1 initial schema
+-- Mobile Repair Shop Manager — Phase 1 initial schema
 -- Single shop (not multi-tenant). RLS: sirf logged-in staff users.
 -- Safe to run multiple times: if not exists / drop if exists / or replace.
 -- Run: Supabase SQL editor ya `supabase db push`
@@ -731,12 +731,12 @@ $$;
 --     production mein seed file kabhi nahi chalayein.
 -- ---------------------------------------------------------------------
 insert into public.staff (email, name, phone, role) values
-  ('owner@example.com', 'Sunil', '9XXXXXXXXX', 'owner')
+  ('owner@example.com', 'Owner', '9XXXXXXXXX', 'owner')
 on conflict (email) do nothing;
 
 insert into public.settings (key, value) values
-  ('shop_name', 'OdhavMobs Telecom'),
-  ('shop_address', '117/1, Ground Floor, Main Market Road, Near Bus Stop, Ranasan, Talod, Sabarkantha, Gujarat 383305'),
+  ('shop_name', 'Mobile Repair Shop'),
+  ('shop_address', 'Your shop address'),
   ('shop_phone', '+91 9XXXX XXXXX'),
   ('shop_whatsapp', '919XXXXXXXXX'),
   ('warranty_text', 'Repaired part par shop ki warranty hai. Terms aur conditions shop par apply honge.'),
@@ -744,11 +744,11 @@ insert into public.settings (key, value) values
   ('gst_enabled', 'false'),
   ('gst_rate', '18'),
   ('gstn', ''),
-  ('wa_template_receipt', 'Namaste {name} ji, aapka repair receipt taiyaar hai. Job {job_no} — total {total}, advance {advance} already received. Aapka device {model} status: {status}. Status dekhein: {track_link} - OdhavMobs Telecom'),
-  ('wa_template_status', '{name} ji, job {job_no} ka status badal gaya hai: {status}. Expected delivery: {expected}. Status dekhein: {track_link} - OdhavMobs Telecom'),
+  ('wa_template_receipt', 'Namaste {name} ji, aapka repair receipt taiyaar hai. Job {job_no} — total {total}, advance {advance} already received. Aapka device {model} status: {status}. Status dekhein: {track_link} - {shop}'),
+  ('wa_template_status', '{name} ji, job {job_no} ka status badal gaya hai: {status}. Expected delivery: {expected}. Status dekhein: {track_link} - {shop}'),
   ('wa_template_ready', '{name} ji, aapka device {model} taiyaar hai! Aapka job {job_no}. Aapka aakar lena hai.'),
   ('wa_template_invoice', '{name} ji, aapka bill {bill_no} hai. Total {total}. Payment karein aur receipt mangiye. Thank you!'),
-  ('lock_key', 'DQqXsnPFp3ysrXIthhfngUG4e_FKs_ZlM1KgLRKIhw8')
+  ('lock_key', encode(gen_random_bytes(32), 'hex'))
 on conflict (key) do nothing;
 
 -- Note: lock encryption key seed mein daal diya hai (public.settings mein 'lock_key' key).

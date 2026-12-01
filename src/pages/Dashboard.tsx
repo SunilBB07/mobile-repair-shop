@@ -1,3 +1,4 @@
+import { useShop } from '../lib/shop';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import type { Job, BillingStats, LowStockItem, DayCloseSummary, ProfitReport, SalesReportRow } from '../lib/types';
@@ -8,6 +9,7 @@ import { Card, Spinner, ErrorBanner, EmptyState, StatCard, ListItem, StatusBadge
 import { ClipboardList, CheckCircle2, Receipt, Wallet, TrendingUp, Clock, AlertCircle, Package, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 
 export function DashboardPage() {
+  const shop = useShop();
   const { user, loading: authLoading } = useAuth();
   const isOwner = user?.role === 'owner';
   const nav = useNavigate();
@@ -39,7 +41,7 @@ export function DashboardPage() {
       ]);
       try {
         const cfg = await api.getSettings();
-        setShopName(cfg.shop_name || 'OdhavMobs Shop');
+        setShopName(cfg.shop_name || 'Mobile Repair Shop');
       } catch { /* optional */ }
       setJobs(j);
       setStats(s);
@@ -117,7 +119,7 @@ export function DashboardPage() {
     <div className="p-4 max-w-2xl mx-auto">
       <div className="mb-4">
         <p className="text-xs text-ink-400">{fmtDate(new Date().toISOString())}</p>
-        <h2 className="text-section font-bold text-ink-800">{shopName ? `${shopName} · ` : ''}Today’s Summary</h2>
+        <h2 className="text-section font-bold text-ink-800">{shop.shop_logo && <img src={shop.shop_logo} alt="Shop logo" className="inline-block h-8 w-8 mr-2 object-contain" />}{shopName ? `${shopName} · ` : ''}Today’s Summary</h2>
       </div>
 
       {error && <ErrorBanner message={error} />}

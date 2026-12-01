@@ -9,9 +9,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icon.svg', 'icon-maskable.svg'],
       manifest: {
-        name: 'OdhavMobs Shop',
-        short_name: 'OdhavMobs Shop',
-        description: 'OdhavMobs Telecom — apne shop ka repair, billing aur inventory manager',
+        name: 'Mobile Repair Shop Manager',
+        short_name: 'Repair Shop',
+        description: 'Repair jobs, billing, stock and staff from your phone',
         theme_color: '#0f766e',
         background_color: '#f1f5f9',
         display: 'standalone',

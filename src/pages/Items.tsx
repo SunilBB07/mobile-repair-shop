@@ -3,7 +3,7 @@ import { AlertTriangle, Package, Search, X, Boxes, ChevronRight } from 'lucide-r
 import { Link } from 'react-router-dom';
 import type { Item, ItemStaff, ItemType, ItemFacet } from '../lib/types';
 import { getDataApi } from '../lib/data';
-import { supabase } from '../lib/supabase';
+import { supabase, IS_MOCK } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { Button, Card, EmptyState, Skeleton, ErrorBanner } from '../components/ui';
 import { ItemForm } from '../components/ItemForm';
@@ -104,7 +104,7 @@ export function ItemsPage() {
 
   const load = useCallback(
     async (pageNum: number, replace: boolean) => {
-      if (!supabase) return;
+      if (!supabase && !IS_MOCK) return;
       if (replace) setLoadingMore(false); else setLoadingMore(true);
       setError(null);
       try {

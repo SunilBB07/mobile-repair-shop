@@ -1,5 +1,5 @@
 /**
- * OdhavMobs Shop Manager — Cloudflare Worker
+ * Mobile Repair Shop Manager — Cloudflare Worker
  * 1. Serves the built SPA (dist/) via the wrangler ASSETS binding
  * 2. Nightly cron (02:15 IST): full JSON backup → Supabase Storage private
  *    bucket "backups", backups table record, last 30 kept

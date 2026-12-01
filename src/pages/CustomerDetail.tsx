@@ -1,3 +1,4 @@
+import { useShop } from '../lib/shop';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Banknote, Clock, MapPin, MessageCircle, NotebookText, Package, Phone, Receipt, Shuffle, Wallet } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { money, fmtDate } from '../lib/format';
 import { Button, Card, ErrorBanner, Skeleton, Field, Modal } from '../components/ui';
 
 export function CustomerDetailPage() {
+  const shop = useShop();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const isOwner = user?.role === 'owner';
@@ -78,7 +80,7 @@ export function CustomerDetailPage() {
             </div>
             <div className="mt-3 flex gap-2">
               <Button size="sm" className="flex-1" onClick={() => navigate(`/new-job?customer=${detail.customer.id}`)}>＋ Naya job</Button>
-              <Button size="sm" variant="secondary" onClick={() => window.open(waLink(detail), '_blank')}><MessageCircle size={14} className="inline" /> WhatsApp</Button>
+              <Button size="sm" variant="secondary" onClick={() => window.open(waLink(detail, shop.shop_name), '_blank')}><MessageCircle size={14} className="inline" /> WhatsApp</Button>
             </div>
           </Card>
 
@@ -168,8 +170,8 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function waLink(detail: CustomerDetail): string {
-  const msg = `Hello ${detail.customer.name}! Your repair details:\n• Jobs: ${detail.jobs.length}\n• Total spent: ${money(detail.total_spent)}\n• Pending due: ${money(detail.due)}\nVisit the shop or contact us to know your device status. - OdhavMobs Telecom`;
+function waLink(detail: CustomerDetail, shopName: string): string {
+  const msg = `Hello ${detail.customer.name}! Your repair details:\n• Jobs: ${detail.jobs.length}\n• Total spent: ${money(detail.total_spent)}\n• Pending due: ${money(detail.due)}\nVisit the shop or contact us to know your device status. - ${shopName}`;
   return `https://wa.me/${detail.customer.mobile.slice(-10)}?text=${encodeURIComponent(msg)}`;
 }
 

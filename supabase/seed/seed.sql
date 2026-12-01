@@ -9,14 +9,14 @@
 -- Owner aur ek staff account; settings defaults.
 
 insert into public.staff (email, name, phone, role) values
-  ('owner@odhavmobs.com', 'Owner', '9XXXXXXXXX', 'owner'),
-  ('staff@odhavmobs.com', 'Staff / Technician', '9XXXXXXXXX', 'staff')
+  ('owner@example.com', 'Owner', '9XXXXXXXXX', 'owner'),
+  ('staff@example.com', 'Staff / Technician', '9XXXXXXXXX', 'staff')
 on conflict (email) do nothing;
 
 -- Shop ke default settings
 insert into public.settings (key, value) values
-  ('shop_name', 'OdhavMobs Telecom'),
-  ('shop_address', '117/1, Ground Floor, Main Market Road, Near Bus Stop, Ranasan, Talod, Sabarkantha, Gujarat 383305'),
+  ('shop_name', 'Mobile Repair Shop'),
+  ('shop_address', 'Your shop address'),
   ('shop_phone', '+91 9XXXX XXXXX'),
   ('shop_whatsapp', '919XXXXXXXXX'),
   ('warranty_text', 'Repaired part par shop ki warranty hai. Terms aur conditions shop par apply honge.'),
@@ -32,8 +32,8 @@ on conflict (key) do nothing;
 
 -- Test customer + job
 insert into public.customers (name, mobile, address) values
-  ('Rahul Patel', '9876543210', 'Ranasan, Talod')
+  ('Sample Customer', '9XXXXXXXXX', 'Sample area')
 on conflict (mobile) do nothing;
 
--- Note: auth.users entry owner@odhavmobs.com ke liye Supabase Auth se
+-- Note: auth.users entry owner@example.com ke liye Supabase Auth se
 -- email OTP ya Google login se banayein (migration trigger role set kar degi).

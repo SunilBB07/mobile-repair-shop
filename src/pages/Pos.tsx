@@ -1,3 +1,4 @@
+import { useShop } from '../lib/shop';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '../components/feedback';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +17,7 @@ interface CartItem {
 }
 
 export function PosPage() {
+  const shop = useShop();
   const { user } = useAuth();
   const isOwner = user?.role === 'owner';
   const nav = useNavigate();
@@ -121,11 +123,11 @@ export function PosPage() {
 
   const sendWa = async () => {
     const msg = [
-      '*OdhavMobs - Sale receipt*',
+      `*${shop.shop_name} - Sale receipt*`,
       ...cart.map((c) => `${c.qty} × ${c.item.name} — ${money(c.qty * c.rate)}`),
       `Total: ${money(total)}`,
     ].join('\n');
-    try { await getSender().send(customerMobile || '9876543210', msg); } catch (e) {
+    try { await getSender().send(customerMobile || '9XXXXXXXXX', msg); } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not open WhatsApp');
     }
   };

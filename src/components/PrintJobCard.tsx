@@ -24,7 +24,7 @@ export function PrintJobCard({
 }: {
   job: Job;
   history: JobHistoryEntry[];
-  shop: { name: string; address: string; phone: string };
+  shop: { name: string; address: string; phone: string; logo?: string };
   warrantyText: string;
   format: PrintFormat;
 }) {
@@ -48,6 +48,7 @@ export function PrintJobCard({
 
   return (
     <div className={cls}>
+      {shop.logo && <img src={shop.logo} alt="Shop logo" style={{ height: 40, marginBottom: 8 }} />}
       {small ? (
         /* ---------- thermal ---------- */
         <div>

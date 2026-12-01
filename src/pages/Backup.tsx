@@ -95,7 +95,7 @@ export function BackupPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `odhavshop-backup-${stamp}.json`;
+      a.download = `mobile-repair-backup-${stamp}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setProgress('Backup downloaded!');

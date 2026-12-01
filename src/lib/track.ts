@@ -78,7 +78,7 @@ export function statusStyle(status?: string): { label: string; cls: string } {
 export function statusMessage(status?: string): string | null {
   switch (status) {
     case 'ready':
-      return 'Your phone is ready, please collect it from the shop (8:30 AM - 8:30 PM)';
+      return 'Your phone is ready, please collect it from the shop during shop opening hours';
     case 'waiting_approval':
       return 'Please WhatsApp us to approve the estimate';
     case 'not_repairable':
@@ -89,6 +89,6 @@ export function statusMessage(status?: string): string | null {
 }
 
 /** WhatsApp tracking share message (used on Job Detail) */
-export function waTrackMessage(name: string, model: string, jobNo: string, token: string): string {
-  return `Hello ${name}, check the status of your ${model} (Job ${jobNo}) here: ${trackUrl(token)} - OdhavMobs Telecom`;
+export function waTrackMessage(name: string, model: string, jobNo: string, token: string, shopName = 'Mobile Repair Shop'): string {
+  return `Hello ${name}, check the status of your ${model} (Job ${jobNo}) here: ${trackUrl(token)} - ${shopName}`;
 }

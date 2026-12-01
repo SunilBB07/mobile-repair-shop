@@ -285,7 +285,7 @@ function Shell({ children, shopName }: { children: React.ReactNode; shopName?: s
       <div className="max-w-md mx-auto p-4 pt-6">
         <div className="text-center mb-4">
           <div className="text-3xl mb-1"><Wrench size={40} /></div>
-          <h1 className="text-lg font-extrabold text-slate-800">{shopName || 'OdhavMobs Telecom'}</h1>
+          <h1 className="text-lg font-extrabold text-slate-800">{shopName || 'Mobile Repair Shop'}</h1>
           <p className="text-xs text-slate-400">Repair status tracking</p>
         </div>
         {children}

@@ -3,23 +3,13 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-/** Production URL — auth redirects (OAuth callback / OTP), tracking QR/links
- *  yahan bheji jati hain. VITE_SITE_URL env var se, fallback production URL
- *  (odhavshopmanager.sunil-1f6.workers.dev) — QR kabhi bhi production URL
- *  pointing stays. */
+/** Use the configured public URL, otherwise the current origin (including previews). */
 export const SITE_URL =
   (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'https://odhavshopmanager.sunil-1f6.workers.dev';
+  (typeof window !== 'undefined' ? window.location.origin : '');
 
-const FORCE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
-const isLocalhost =
-  typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
-
-/**
- * Demo mode: runs only with VITE_USE_MOCK=true and on localhost.
- * Never in production — the mock fallback is off when env vars are missing.
- */
-export const IS_MOCK = FORCE_MOCK && isLocalhost;
+/** Explicit demo mode is development-only, including hosted development previews. */
+export const IS_MOCK = import.meta.env.DEV && import.meta.env.MODE === 'demo';
 
 /**
  * Env vars are missing and demo mode is not enabled →

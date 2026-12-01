@@ -29,9 +29,9 @@ jobs:
       - name: Link project
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase link --project-ref YOUR-PROJECT-REF
+        run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
 
       - name: Deploy invite-staff function
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy invite-staff --project-ref YOUR-PROJECT-REF
+        run: supabase functions deploy invite-staff --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"

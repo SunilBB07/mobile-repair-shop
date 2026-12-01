@@ -49,9 +49,10 @@ export function PrintPage() {
           job={job}
           history={history}
           shop={{
-            name: settings.shop_name || 'OdhavMobs Telecom',
+            name: settings.shop_name || 'Mobile Repair Shop',
             address: settings.shop_address || '',
             phone: settings.shop_phone || '',
+            logo: settings.shop_logo,
           }}
           warrantyText={settings.warranty_text || 'The repaired part carries the shop warranty.'}
           format={format}

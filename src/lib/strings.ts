@@ -60,9 +60,9 @@ export const relDays = (n: number): string => `${n} day${n === 1 ? '' : 's'} ago
 /* ===================== Auth / Login ===================== */
 
 export const AUTH = {
-  appName: 'OdhavMobs Shop Manager',
-  tagline: 'OdhavMobs Telecom — repair, billing and inventory',
-  demoMode: 'Demo mode is on — data is stored in your browser. Add Supabase env vars to run in real mode.',
+  appName: 'Mobile Repair Shop Manager',
+  tagline: 'Mobile Repair Shop — repair, billing and inventory',
+  demoMode: 'Demo: fictional data, saved only in this browser. Use owner@example.com or staff@example.com with code 123456, or any demo password of at least 6 characters. Billing, reports, staff invites and backups need Supabase.',
   email: 'Email',
   emailPlaceholder: 'Your email',
   password: 'Password',

@@ -9,8 +9,8 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-// Live app origin
-const APP_ORIGIN = 'https://odhavshopmanager.sunil-1f6.workers.dev';
+// Set APP_ORIGIN as an Edge Function secret to your deployed HTTPS origin.
+const APP_ORIGIN = (Deno.env.get('APP_ORIGIN') || '').replace(/\/+$/, '');
 const ALLOWED_ORIGINS = [APP_ORIGIN, 'http://localhost:5173', 'http://localhost:3000'];
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {

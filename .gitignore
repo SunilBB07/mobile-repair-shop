@@ -8,3 +8,9 @@ dist
 .DS_Store
 supabase/.temp
 supabase/.state
+
+.env.*
+!.env.example
+.playwright/
+
+.cache/
